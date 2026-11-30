@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ fun ParentDashboardScreen(
     prefs: AppPrefs,
     modifier: Modifier = Modifier,
     onOpenTab: (QuickTarget) -> Unit,
+    onOpenProtection: () -> Unit,
 ) {
     val name = prefs.childName
     Column(
@@ -38,12 +40,19 @@ fun ParentDashboardScreen(
             .padding(horizontal = 16.dp)
     ) {
         Spacer(Modifier.height(8.dp))
-        Text("Bonjour 👋", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "Tout est sous contrôle.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Bonjour 👋", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Tout est sous contrôle.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onOpenProtection) {
+                Icon(Icons.Rounded.Settings, "Protection et réglages")
+            }
+        }
         Spacer(Modifier.height(14.dp))
 
         // Carte statut enfant (héro)

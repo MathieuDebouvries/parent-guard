@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.ui.pin.PinMode
+import com.parentguard.app.ui.pin.PinScreen
 
 private enum class ParentTab(val label: String, val icon: ImageVector) {
     HOME("Accueil", Icons.Rounded.Home),
@@ -28,6 +30,21 @@ private enum class ParentTab(val label: String, val icon: ImageVector) {
 @Composable
 fun ParentRoot(prefs: AppPrefs) {
     var tab by remember { mutableStateOf(ParentTab.HOME) }
+    var showProtection by remember { mutableStateOf(false) }
+    var protectionUnlocked by remember { mutableStateOf(false) }
+
+    // Écran Protection : re-saisie du code parent avant d'y accéder.
+    if (showProtection) {
+        if (protectionUnlocked) {
+            ProtectionScreen(prefs, onBack = {
+                showProtection = false
+                protectionUnlocked = false
+            })
+        } else {
+            PinScreen(mode = PinMode.UNLOCK, prefs = prefs, onSuccess = { protectionUnlocked = true })
+        }
+        return
+    }
 
     Scaffold(
         bottomBar = {
@@ -45,7 +62,11 @@ fun ParentRoot(prefs: AppPrefs) {
     ) { inner ->
         val m = Modifier.padding(inner)
         when (tab) {
-            ParentTab.HOME -> ParentDashboardScreen(prefs, m, onOpenTab = { tab = it.toTab() })
+            ParentTab.HOME -> ParentDashboardScreen(
+                prefs, m,
+                onOpenTab = { tab = it.toTab() },
+                onOpenProtection = { showProtection = true }
+            )
             ParentTab.MAP -> ParentMapScreen(m)
             ParentTab.LISTEN -> ParentListenScreen(m)
             ParentTab.BLOCK -> ParentBlockScreen(prefs, m)

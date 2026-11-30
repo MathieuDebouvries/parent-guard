@@ -28,4 +28,12 @@ class AdminManager(private val context: Context) {
     fun lockNow() {
         if (isActive()) dpm.lockNow()
     }
+
+    /**
+     * Désactive l'administrateur : lève la protection anti-désinstallation.
+     * À n'appeler qu'après re-saisie du code parent.
+     */
+    fun disable() {
+        if (isActive()) dpm.removeActiveAdmin(component)
+    }
 }
