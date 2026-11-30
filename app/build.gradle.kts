@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.parentguard.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.parentguard.app"
