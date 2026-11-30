@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.data.Role
 import com.parentguard.app.ui.child.ChildRoot
+import com.parentguard.app.ui.child.ChildSetupScreen
 import com.parentguard.app.ui.onboarding.RoleScreen
 import com.parentguard.app.ui.parent.ParentRoot
 import com.parentguard.app.ui.pin.PinMode
@@ -30,6 +31,8 @@ class MainActivity : ComponentActivity() {
                 var role by remember { mutableStateOf(prefs.role) }
                 // Déverrouillé pour la session en cours après création/saisie du PIN.
                 var unlocked by remember { mutableStateOf(false) }
+                // Parcours de permissions enfant terminé (persisté).
+                var childReady by remember { mutableStateOf(prefs.childSetupComplete) }
 
                 when (role) {
                     Role.UNSET -> RoleScreen(
@@ -50,7 +53,16 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    Role.CHILD -> ChildRoot(prefs = prefs)
+                    Role.CHILD -> {
+                        if (childReady) {
+                            ChildRoot(prefs = prefs)
+                        } else {
+                            ChildSetupScreen(onDone = {
+                                prefs.childSetupComplete = true
+                                childReady = true
+                            })
+                        }
+                    }
                 }
             }
         }

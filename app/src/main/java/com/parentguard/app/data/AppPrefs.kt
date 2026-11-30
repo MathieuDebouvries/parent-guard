@@ -36,6 +36,11 @@ class AppPrefs(context: Context) {
         get() = sp.getBoolean(KEY_BLOCK, false)
         set(value) = sp.edit().putBoolean(KEY_BLOCK, value).apply()
 
+    /** Le parcours de permissions côté enfant a-t-il été terminé une fois ? */
+    var childSetupComplete: Boolean
+        get() = sp.getBoolean(KEY_CHILD_SETUP, false)
+        set(value) = sp.edit().putBoolean(KEY_CHILD_SETUP, value).apply()
+
     // ----------------------------- Code PIN parent -----------------------------
 
     /** Un PIN parent a-t-il déjà été défini ? */
@@ -73,5 +78,6 @@ class AppPrefs(context: Context) {
         private const val KEY_CHILD_NAME = "child_name"
         private const val KEY_LOC = "location_sharing"
         private const val KEY_BLOCK = "blocking_active"
+        private const val KEY_CHILD_SETUP = "child_setup_complete"
     }
 }
