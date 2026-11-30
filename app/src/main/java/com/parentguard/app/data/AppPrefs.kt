@@ -41,6 +41,23 @@ class AppPrefs(context: Context) {
         get() = sp.getBoolean(KEY_CHILD_SETUP, false)
         set(value) = sp.edit().putBoolean(KEY_CHILD_SETUP, value).apply()
 
+    /** Identifiant de la famille partagée (créé par le parent, rejoint par l'enfant). */
+    var familyId: String?
+        get() = sp.getString(KEY_FAMILY, null)
+        set(value) = sp.edit().putString(KEY_FAMILY, value).apply()
+
+    /** Code d'appairage à communiquer à l'enfant (côté parent). */
+    var pairingCode: String?
+        get() = sp.getString(KEY_PAIR_CODE, null)
+        set(value) = sp.edit().putString(KEY_PAIR_CODE, value).apply()
+
+    /** Identifiant du device enfant dans la famille (= son uid Firebase). */
+    var childId: String?
+        get() = sp.getString(KEY_CHILD_ID, null)
+        set(value) = sp.edit().putString(KEY_CHILD_ID, value).apply()
+
+    val isPaired: Boolean get() = familyId != null
+
     // ----------------------------- Code PIN parent -----------------------------
 
     /** Un PIN parent a-t-il déjà été défini ? */
@@ -79,5 +96,8 @@ class AppPrefs(context: Context) {
         private const val KEY_LOC = "location_sharing"
         private const val KEY_BLOCK = "blocking_active"
         private const val KEY_CHILD_SETUP = "child_setup_complete"
+        private const val KEY_FAMILY = "family_id"
+        private const val KEY_PAIR_CODE = "pairing_code"
+        private const val KEY_CHILD_ID = "child_id"
     }
 }

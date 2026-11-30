@@ -71,7 +71,9 @@ localisation **en arrière-plan**, micro, contacts, notifications, **alarmes exa
 
 ## Prochaines étapes suggérées
 
-1. **Backend + push (FCM)** : remonter position, SOS et état au téléphone parent.
+1. **Backend Firebase** (en place) : appairage par code, position en temps réel et SOS
+   via Firestore. Config à faire dans [`FIREBASE_SETUP.md`](FIREBASE_SETUP.md).
+   Reste : push FCM en arrière-plan (Cloud Function) pour les SOS app fermée.
 2. **Carte** : intégrer Maps SDK (clé API) dans `ParentMapScreen`.
 3. **Audio** : `AudioRecord` + WebRTC dans `ListenForegroundService`.
 4. **Permissions runtime** : parcours de demande au premier lancement enfant.

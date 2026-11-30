@@ -1,0 +1,142 @@
+package com.parentguard.app.firebase
+
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+import kotlin.random.Random
+
+/** État de position d'un enfant, tel que lu par le parent. */
+data class ChildState(
+    val name: String = "",
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val battery: Int = -1,
+    val updatedAtMillis: Long = 0L,
+)
+
+/** Événement SOS émis par l'enfant. */
+data class SosEvent(
+    val name: String = "",
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val atMillis: Long = 0L,
+)
+
+/**
+ * Accès Firestore pour relier parent et enfant.
+ *
+ * Structure :
+ *   pairingCodes/{CODE}                      -> { familyId }
+ *   families/{familyId}                      -> { createdBy, createdAt }
+ *   families/{familyId}/children/{childId}   -> { name, lat, lng, battery, updatedAt }
+ *   families/{familyId}/sos/{autoId}         -> { name, lat, lng, at }
+ */
+object FamilyRepository {
+
+    private val auth: FirebaseAuth get() = FirebaseAuth.getInstance()
+    private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
+
+    val uid: String? get() = auth.currentUser?.uid
+
+    /** Connexion anonyme (idempotente). Retourne l'uid de l'appareil. */
+    suspend fun ensureSignedIn(): String {
+        auth.currentUser?.let { return it.uid }
+        return auth.signInAnonymously().await().user!!.uid
+    }
+
+    /** Côté parent : crée une famille et son code d'appairage. */
+    suspend fun createFamily(): Pair<String, String> {
+        val me = ensureSignedIn()
+        val familyId = db.collection("families").document().id
+        val code = generateCode()
+        db.collection("families").document(familyId)
+            .set(mapOf("createdBy" to me, "createdAt" to FieldValue.serverTimestamp())).await()
+        db.collection("pairingCodes").document(code)
+            .set(mapOf("familyId" to familyId)).await()
+        return familyId to code
+    }
+
+    /** Côté enfant : rejoint une famille via le code. Retourne le familyId ou null. */
+    suspend fun joinFamily(code: String): String? {
+        ensureSignedIn()
+        val snap = db.collection("pairingCodes").document(code.trim().uppercase()).get().await()
+        return snap.getString("familyId")
+    }
+
+    /** Côté enfant : met à jour sa position (fire-and-forget, géré hors ligne par Firestore). */
+    fun pushChildLocation(
+        familyId: String, childId: String, name: String,
+        lat: Double, lng: Double, battery: Int,
+    ) {
+        db.collection("families").document(familyId).collection("children").document(childId)
+            .set(
+                mapOf(
+                    "name" to name, "lat" to lat, "lng" to lng,
+                    "battery" to battery, "updatedAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            )
+    }
+
+    /** Côté enfant : émet une alerte SOS. */
+    fun raiseSos(familyId: String, childId: String, name: String, lat: Double?, lng: Double?) {
+        db.collection("families").document(familyId).collection("sos").add(
+            mapOf(
+                "childId" to childId, "name" to name,
+                "lat" to lat, "lng" to lng, "at" to FieldValue.serverTimestamp()
+            )
+        )
+    }
+
+    /** Côté parent : observe la position du premier enfant de la famille. */
+    fun observeChild(familyId: String): Flow<ChildState?> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("children")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { trySend(null); return@addSnapshotListener }
+                val doc = snap?.documents?.firstOrNull()
+                if (doc == null) { trySend(null); return@addSnapshotListener }
+                trySend(
+                    ChildState(
+                        name = doc.getString("name") ?: "",
+                        lat = doc.getDouble("lat"),
+                        lng = doc.getDouble("lng"),
+                        battery = (doc.getLong("battery") ?: -1L).toInt(),
+                        updatedAtMillis = doc.getTimestamp("updatedAt")?.toDate()?.time ?: 0L,
+                    )
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    /** Côté parent : observe le dernier SOS reçu. */
+    fun observeLatestSos(familyId: String): Flow<SosEvent?> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("sos")
+            .orderBy("at", Query.Direction.DESCENDING).limit(1)
+            .addSnapshotListener { snap, err ->
+                if (err != null) { trySend(null); return@addSnapshotListener }
+                val doc = snap?.documents?.firstOrNull()
+                if (doc == null) { trySend(null); return@addSnapshotListener }
+                trySend(
+                    SosEvent(
+                        name = doc.getString("name") ?: "",
+                        lat = doc.getDouble("lat"),
+                        lng = doc.getDouble("lng"),
+                        atMillis = doc.getTimestamp("at")?.toDate()?.time ?: 0L,
+                    )
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    /** Code à 6 caractères, sans caractères ambigus (0/O, 1/I). */
+    private fun generateCode(): String {
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        return (1..6).map { alphabet[Random.nextInt(alphabet.length)] }.joinToString("")
+    }
+}

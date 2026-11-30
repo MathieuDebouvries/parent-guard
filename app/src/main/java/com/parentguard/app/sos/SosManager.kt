@@ -11,7 +11,10 @@ import android.os.VibratorManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.google.android.gms.location.LocationServices
 import com.parentguard.app.R
+import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.util.Notifications
 
 /**
@@ -24,7 +27,30 @@ object SosManager {
     fun trigger(context: Context, childName: String) {
         vibrateStrong(context)
         notifyParents(context, childName)
-        // TODO: envoyer la position GPS actuelle + déclencher l'alarme sonore distante.
+        pushSos(context, childName)
+    }
+
+    /** Écrit l'alerte SOS dans Firestore, avec la dernière position connue si disponible. */
+    private fun pushSos(context: Context, childName: String) {
+        val prefs = AppPrefs(context)
+        val familyId = prefs.familyId ?: return
+        val childId = prefs.childId ?: return
+
+        val hasLocation = ActivityCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasLocation) {
+            LocationServices.getFusedLocationProviderClient(context).lastLocation
+                .addOnSuccessListener { loc ->
+                    FamilyRepository.raiseSos(familyId, childId, childName, loc?.latitude, loc?.longitude)
+                }
+                .addOnFailureListener {
+                    FamilyRepository.raiseSos(familyId, childId, childName, null, null)
+                }
+        } else {
+            FamilyRepository.raiseSos(familyId, childId, childName, null, null)
+        }
     }
 
     private fun vibrateStrong(context: Context) {

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ActivityCompat
@@ -13,6 +14,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.google.android.gms.location.*
 import com.parentguard.app.R
+import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.util.Notifications
 
 /**
@@ -22,17 +25,29 @@ import com.parentguard.app.util.Notifications
 class LocationForegroundService : Service() {
 
     private lateinit var client: FusedLocationProviderClient
+    private lateinit var prefs: AppPrefs
 
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             val loc = result.lastLocation ?: return
-            // TODO: envoyer (loc.latitude, loc.longitude) au backend / parent.
+            val familyId = prefs.familyId ?: return
+            val childId = prefs.childId ?: return
+            FamilyRepository.pushChildLocation(
+                familyId, childId, prefs.childName,
+                loc.latitude, loc.longitude, batteryPercent()
+            )
         }
     }
 
     override fun onCreate() {
         super.onCreate()
         client = LocationServices.getFusedLocationProviderClient(this)
+        prefs = AppPrefs(this)
+    }
+
+    private fun batteryPercent(): Int {
+        val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

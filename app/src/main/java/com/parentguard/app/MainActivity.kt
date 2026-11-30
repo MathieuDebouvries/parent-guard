@@ -12,6 +12,8 @@ import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.data.Role
 import com.parentguard.app.ui.child.ChildRoot
 import com.parentguard.app.ui.child.ChildSetupScreen
+import com.parentguard.app.ui.onboarding.ChildPairingScreen
+import com.parentguard.app.ui.onboarding.ParentPairingScreen
 import com.parentguard.app.ui.onboarding.RoleScreen
 import com.parentguard.app.ui.parent.ParentRoot
 import com.parentguard.app.ui.pin.PinMode
@@ -33,6 +35,8 @@ class MainActivity : ComponentActivity() {
                 var unlocked by remember { mutableStateOf(false) }
                 // Parcours de permissions enfant terminé (persisté).
                 var childReady by remember { mutableStateOf(prefs.childSetupComplete) }
+                // Appareil relié à une famille (parent créé / enfant rejoint).
+                var paired by remember { mutableStateOf(prefs.isPaired) }
 
                 when (role) {
                     Role.UNSET -> RoleScreen(
@@ -41,27 +45,25 @@ class MainActivity : ComponentActivity() {
                             role = chosen
                         }
                     )
-                    Role.PARENT -> {
-                        if (unlocked) {
-                            ParentRoot(prefs = prefs)
-                        } else {
-                            // 1er lancement : créer le PIN ; ensuite : le saisir pour entrer.
-                            PinScreen(
-                                mode = if (prefs.hasPin()) PinMode.UNLOCK else PinMode.CREATE,
-                                prefs = prefs,
-                                onSuccess = { unlocked = true }
-                            )
-                        }
+                    Role.PARENT -> when {
+                        // 1er lancement : créer le PIN ; ensuite : le saisir pour entrer.
+                        !unlocked -> PinScreen(
+                            mode = if (prefs.hasPin()) PinMode.UNLOCK else PinMode.CREATE,
+                            prefs = prefs,
+                            onSuccess = { unlocked = true }
+                        )
+                        // Créer la famille et afficher le code d'appairage.
+                        !paired -> ParentPairingScreen(prefs, onReady = { paired = true })
+                        else -> ParentRoot(prefs = prefs)
                     }
-                    Role.CHILD -> {
-                        if (childReady) {
-                            ChildRoot(prefs = prefs)
-                        } else {
-                            ChildSetupScreen(onDone = {
-                                prefs.childSetupComplete = true
-                                childReady = true
-                            })
-                        }
+                    Role.CHILD -> when {
+                        // Rejoindre la famille via le code du parent.
+                        !paired -> ChildPairingScreen(prefs, onPaired = { paired = true })
+                        !childReady -> ChildSetupScreen(onDone = {
+                            prefs.childSetupComplete = true
+                            childReady = true
+                        })
+                        else -> ChildRoot(prefs = prefs)
                     }
                 }
             }
