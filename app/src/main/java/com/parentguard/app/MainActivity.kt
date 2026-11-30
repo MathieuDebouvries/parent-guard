@@ -13,6 +13,8 @@ import com.parentguard.app.data.Role
 import com.parentguard.app.ui.child.ChildRoot
 import com.parentguard.app.ui.onboarding.RoleScreen
 import com.parentguard.app.ui.parent.ParentRoot
+import com.parentguard.app.ui.pin.PinMode
+import com.parentguard.app.ui.pin.PinScreen
 import com.parentguard.app.ui.theme.ParentGuardTheme
 
 class MainActivity : ComponentActivity() {
@@ -26,6 +28,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             ParentGuardTheme {
                 var role by remember { mutableStateOf(prefs.role) }
+                // Déverrouillé pour la session en cours après création/saisie du PIN.
+                var unlocked by remember { mutableStateOf(false) }
 
                 when (role) {
                     Role.UNSET -> RoleScreen(
@@ -34,7 +38,18 @@ class MainActivity : ComponentActivity() {
                             role = chosen
                         }
                     )
-                    Role.PARENT -> ParentRoot(prefs = prefs)
+                    Role.PARENT -> {
+                        if (unlocked) {
+                            ParentRoot(prefs = prefs)
+                        } else {
+                            // 1er lancement : créer le PIN ; ensuite : le saisir pour entrer.
+                            PinScreen(
+                                mode = if (prefs.hasPin()) PinMode.UNLOCK else PinMode.CREATE,
+                                prefs = prefs,
+                                onSuccess = { unlocked = true }
+                            )
+                        }
+                    }
                     Role.CHILD -> ChildRoot(prefs = prefs)
                 }
             }
