@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parentguard.app.child.ChildServices
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.sos.SosManager
 import com.parentguard.app.ui.theme.Cyan
@@ -34,6 +35,9 @@ private val KidBg = Brush.verticalGradient(listOf(Color(0xFF141A38), Color(0xFF0
 fun ChildRoot(prefs: AppPrefs) {
     val context = LocalContext.current
     var fired by remember { mutableStateOf(false) }
+
+    // (Re)démarre le suivi de position et les pauses selon les permissions accordées.
+    LaunchedEffect(Unit) { ChildServices.startAll(context) }
 
     Box(
         Modifier.fillMaxSize().background(KidBg)
