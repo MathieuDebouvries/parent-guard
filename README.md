@@ -28,22 +28,25 @@ Un seul APK, deux expériences : au premier lancement, on choisit **Parent** ou 
 ## Prérequis
 
 - **Android Studio** (version récente, Ladybug ou plus)
-- **JDK 17**
-- Android SDK avec **API 35** (compileSdk) installé
+- **JDK 17 à 21** — le JDK 25 est trop récent pour Gradle 8.9 (échec de build)
+- Android SDK avec **API 36** (compileSdk) installé
 
 ## Ouvrir et lancer
 
 1. **Ouvrir le dossier** `parent-guard` dans Android Studio (*Open*, pas *Import*).
-2. Android Studio génère automatiquement le **Gradle wrapper** (`gradlew`) et crée
-   `local.properties` avec le chemin du SDK. En ligne de commande, si le wrapper manque :
-   ```powershell
-   gradle wrapper --gradle-version 8.9
-   ```
+2. Android Studio crée `local.properties` avec le chemin du SDK. Le **Gradle wrapper**
+   (`gradlew`) est déjà inclus dans le dépôt.
 3. Laisser la synchronisation Gradle télécharger les dépendances.
 4. Brancher un téléphone (ou un émulateur) en **Android 8.0+** puis *Run ▶*.
 
-> Le dépôt ne contient pas `gradle-wrapper.jar` (binaire) : Android Studio le recrée seul,
-> ou utilisez la commande `gradle wrapper` ci-dessus.
+### En ligne de commande
+
+Le build debug est vérifié (`BUILD SUCCESSFUL`, APK généré dans
+`app/build/outputs/apk/debug/`). Avec `JAVA_HOME` sur un JDK 17–21 :
+
+```powershell
+.\gradlew.bat assembleDebug
+```
 
 ## Permissions à accorder (côté enfant)
 
