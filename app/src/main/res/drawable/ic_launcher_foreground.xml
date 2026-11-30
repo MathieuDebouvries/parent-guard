@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bouclier + coche, centré dans la zone de sécurité (36..72) -->
+    <group android:translateX="30" android:translateY="28">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M24,2 L44,10 L44,26 C44,40 24,50 24,50 C24,50 4,40 4,26 L4,10 Z" />
+        <path
+            android:strokeColor="#2F4BFF"
+            android:strokeWidth="3.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M16,25 L22,31 L33,20" />
+    </group>
+</vector>

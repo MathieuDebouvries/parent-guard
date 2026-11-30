@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">ParentGuard</string>
+
+    <string name="device_admin_label">ParentGuard — Protection</string>
+    <string name="device_admin_description">Empêche la désinstallation de ParentGuard et applique les pauses programmées. Géré par le parent.</string>
+
+    <!-- Onboarding -->
+    <string name="role_title">Qui utilise ce téléphone ?</string>
+    <string name="role_parent">Je suis le parent</string>
+    <string name="role_child">C\'est le téléphone de l\'enfant</string>
+
+    <!-- Notifications -->
+    <string name="channel_location_name">Localisation</string>
+    <string name="channel_location_desc">Partage de la position en continu</string>
+    <string name="channel_listen_name">Écoute</string>
+    <string name="channel_listen_desc">Micro actif — écoute transparente par le parent</string>
+    <string name="channel_sos_name">Alertes SOS</string>
+    <string name="channel_sos_desc">Alertes d\'urgence envoyées par l\'enfant</string>
+
+    <string name="notif_location">ParentGuard partage la position</string>
+    <string name="notif_listen">🎙️ Ton parent écoute en ce moment</string>
+    <string name="notif_sos">🚨 Alerte SOS de %1$s</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pg_primary">#FF2F4BFF</color>
+    <color name="pg_cyan">#FF16B7C9</color>
+    <color name="pg_safe">#FF1FB87A</color>
+    <color name="pg_warn">#FFF2A52B</color>
+    <color name="pg_sos">#FFFF3B57</color>
+    <color name="pg_ink">#FF151A2E</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

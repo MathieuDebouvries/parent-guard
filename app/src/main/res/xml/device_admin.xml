@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Politiques Device Admin demandées par ParentGuard.
+  Tant que l'app est administrateur de l'appareil, Android bloque sa désinstallation :
+  l'enfant doit d'abord désactiver l'admin (protégé par le code parent dans l'app).
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+        <watch-login />
+    </uses-policies>
+</device-admin>
