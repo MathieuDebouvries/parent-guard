@@ -76,6 +76,19 @@
   #map-empty{flex:1;min-height:320px;border-radius:var(--radius);border:1px dashed var(--line);
     display:grid;place-items:center;text-align:center;color:var(--ink-soft);padding:20px}
 
+  /* Zones & events */
+  .muted{color:var(--ink-soft);font-size:.8rem}
+  .btn.small{padding:5px 10px;font-size:.74rem}
+  .btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  #radius-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+  #radius{flex:1}
+  .zrow,.erow{display:flex;align-items:center;gap:8px;font-size:.82rem;padding:7px 0;border-top:1px solid var(--line)}
+  .zrow:first-child,.erow:first-child{border-top:0}
+  .zrow span{flex:1}
+  .erow .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .erow .dot.enter{background:var(--safe)}
+  .erow .dot.exit{background:var(--warn)}
+
   #error{display:none;background:color-mix(in srgb,var(--sos) 12%,transparent);
     border:1px solid color-mix(in srgb,var(--sos) 40%,transparent);color:var(--sos);
     border-radius:12px;padding:12px;font-size:.82rem;margin:0 16px}
@@ -130,6 +143,24 @@
         <span style="font-size:1.3rem">🚨</span>
         <div><div id="sos-title">Alerte SOS</div><div class="t" id="sos-time"></div></div>
       </div>
+
+      <!-- Zones sûres -->
+      <div class="card">
+        <h2>Zones sûres</h2>
+        <button class="btn btn-ghost" id="add-zone" style="width:100%">➕ Ajouter une zone</button>
+        <div id="radius-row">
+          <span class="muted">Rayon</span>
+          <input type="range" id="radius" min="50" max="1000" step="25" value="150">
+          <span class="muted" id="radius-val" style="min-width:52px;text-align:right">150 m</span>
+        </div>
+        <div id="zone-list" style="margin-top:8px"></div>
+      </div>
+
+      <!-- Historique entrées/sorties -->
+      <div class="card">
+        <h2>Passages</h2>
+        <div id="events"></div>
+      </div>
     </div>
 
     <div class="col-map">
@@ -146,7 +177,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, signInAnonymously, onAuthStateChanged }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, collection, onSnapshot, query, orderBy, limit, serverTimestamp }
+  import { getFirestore, doc, setDoc, addDoc, deleteDoc, collection, onSnapshot, query, orderBy, limit, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   /* =========================================================================
@@ -187,6 +218,7 @@
   let code = localStorage.getItem("pg_code");
   let map, marker, lastLat, lastLng;
   let lastChild = null, lastSos = null;
+  let zones = [], zoneCircles = {}, placing = false, currentRadius = 150, lastEvents = [];
 
   async function ensureFamily(){
     if(!familyId || !code){
@@ -200,20 +232,86 @@
     $("code").textContent = code;
   }
 
-  function initMap(lat,lng){
+  function ensureMap(){
+    if(map) return map;
     $("map-empty").style.display="none";
     $("map").style.display="block";
-    if(!map){
-      map = L.map("map").setView([lat,lng], 16);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(map);
+    map = L.map("map").setView([46.6, 2.4], 5); // vue France par défaut
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(map);
+    setTimeout(()=>map.invalidateSize(), 100);
+    map.on("click", (e)=>{ if(placing) addZoneAt(e.latlng); });
+    return map;
+  }
+
+  function setChild(lat,lng){
+    ensureMap();
+    if(!marker){
       marker = L.marker([lat,lng]).addTo(map);
-      setTimeout(()=>map.invalidateSize(), 100);
+      map.setView([lat,lng], 16);
     } else if(lat!==lastLat || lng!==lastLng){
       marker.setLatLng([lat,lng]);
       map.setView([lat,lng]);
     }
     lastLat=lat; lastLng=lng;
+  }
+
+  // ---- Zones sûres ----
+  function updatePlaceBtn(){
+    const b = $("add-zone");
+    b.textContent = placing ? "📍 Clique sur la carte…" : "➕ Ajouter une zone";
+    b.classList.toggle("active", placing);
+  }
+
+  async function addZoneAt(latlng){
+    const name = prompt("Nom de la zone (ex. Maison, École) :", "Maison");
+    placing = false; updatePlaceBtn();
+    if(!name) return;
+    await addDoc(collection(db,"families",familyId,"zones"),
+      { name, lat: latlng.lat, lng: latlng.lng, radius: Number(currentRadius) });
+  }
+
+  function renderZones(){
+    ensureMap();
+    const ids = new Set(zones.map(z=>z.id));
+    Object.keys(zoneCircles).forEach(id=>{
+      if(!ids.has(id)){ map.removeLayer(zoneCircles[id]); delete zoneCircles[id]; }
+    });
+    const list = $("zone-list"); list.innerHTML = "";
+    if(zones.length === 0){
+      list.innerHTML = '<div class="muted">Aucune zone. Clique « Ajouter » puis sur la carte.</div>';
+    }
+    zones.forEach(z=>{
+      if(zoneCircles[z.id]){ zoneCircles[z.id].setLatLng([z.lat,z.lng]).setRadius(z.radius); }
+      else {
+        zoneCircles[z.id] = L.circle([z.lat,z.lng],
+          { radius:z.radius, color:"#1fb87a", fillColor:"#1fb87a", fillOpacity:.12 })
+          .addTo(map).bindTooltip(z.name);
+      }
+      const row = document.createElement("div"); row.className = "zrow";
+      const label = document.createElement("span");
+      label.textContent = `📍 ${z.name} · ${Math.round(z.radius)} m`;
+      const del = document.createElement("button");
+      del.className = "btn btn-ghost small"; del.textContent = "Suppr.";
+      del.onclick = ()=> deleteDoc(doc(db,"families",familyId,"zones",z.id));
+      row.append(label, del); list.appendChild(row);
+    });
+  }
+
+  function renderEvents(){
+    const box = $("events"); box.innerHTML = "";
+    if(!lastEvents.length){ box.innerHTML = '<div class="muted">Aucun passage pour l\'instant.</div>'; return; }
+    lastEvents.forEach(ev=>{
+      const zone = zones.find(z=>z.id===ev.zoneId);
+      const zname = zone ? zone.name : "une zone";
+      const verb = ev.type === "enter" ? "est arrivé à" : "a quitté";
+      const at = ev.at && ev.at.toMillis ? ev.at.toMillis() : 0;
+      const row = document.createElement("div"); row.className = "erow";
+      row.innerHTML = `<span class="dot ${ev.type==="enter"?"enter":"exit"}"></span>`+
+        `<span><b>${ev.childName||"L'enfant"}</b> ${verb} <b>${zname}</b> `+
+        `<span class="muted">· ${ago(at)}</span></span>`;
+      box.appendChild(row);
+    });
   }
 
   function updateChild(d){
@@ -232,7 +330,7 @@
     if(typeof d.lat==="number" && typeof d.lng==="number"){
       $("k-sub").textContent = "Position partagée";
       $("k-coord").textContent = d.lat.toFixed(3)+","+d.lng.toFixed(3);
-      initMap(d.lat, d.lng);
+      setChild(d.lat, d.lng);
     } else {
       $("k-sub").textContent = "Connecté, en attente de position";
     }
@@ -260,6 +358,12 @@
     onSnapshot(query(collection(db,"families",familyId,"sos"), orderBy("at","desc"), limit(1)),
       (snap)=> updateSos(snap.docs[0]?.data() || null),
       (err)=> showError("Lecture SOS: "+err.message));
+    onSnapshot(collection(db,"families",familyId,"zones"),
+      (snap)=>{ zones = snap.docs.map(d=>({ id:d.id, ...d.data() })); renderZones(); renderEvents(); },
+      (err)=> showError("Lecture zones: "+err.message));
+    onSnapshot(query(collection(db,"families",familyId,"events"), orderBy("at","desc"), limit(12)),
+      (snap)=>{ lastEvents = snap.docs.map(d=>d.data()); renderEvents(); },
+      (err)=> showError("Lecture passages: "+err.message));
   }
 
   $("reset").addEventListener("click", async ()=>{
@@ -268,8 +372,21 @@
     location.reload();
   });
 
+  $("add-zone").addEventListener("click", ()=>{ placing = !placing; updatePlaceBtn(); });
+  $("radius").addEventListener("input", (e)=>{
+    currentRadius = e.target.value;
+    $("radius-val").textContent = currentRadius + " m";
+  });
+
+  // Carte visible dès le départ (pour poser des zones même sans position enfant).
+  ensureMap();
+
   // Rafraîchit les libellés "il y a X" et l'état en ligne chaque 30 s.
-  setInterval(()=>{ if(lastChild) updateChild(lastChild); if(lastSos) updateSos(lastSos); }, 30000);
+  setInterval(()=>{
+    if(lastChild) updateChild(lastChild);
+    if(lastSos) updateSos(lastSos);
+    renderEvents();
+  }, 30000);
 
   signInAnonymously(auth).catch((e)=>{
     chip.textContent = "Erreur";

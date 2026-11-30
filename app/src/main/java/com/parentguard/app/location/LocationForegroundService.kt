@@ -13,9 +13,11 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.google.android.gms.location.*
+import com.google.firebase.firestore.ListenerRegistration
 import com.parentguard.app.R
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
+import com.parentguard.app.geofence.GeofenceManager
 import com.parentguard.app.util.Notifications
 
 /**
@@ -26,6 +28,7 @@ class LocationForegroundService : Service() {
 
     private lateinit var client: FusedLocationProviderClient
     private lateinit var prefs: AppPrefs
+    private var zonesReg: ListenerRegistration? = null
 
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -53,7 +56,17 @@ class LocationForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startAsForeground()
         requestUpdates()
+        registerZoneWatcher()
         return START_STICKY
+    }
+
+    /** Écoute les zones du parent et (ré)enregistre les geofences à chaque changement. */
+    private fun registerZoneWatcher() {
+        zonesReg?.remove()
+        val familyId = prefs.familyId ?: return
+        zonesReg = FamilyRepository.listenZones(familyId) { zones ->
+            GeofenceManager.register(this, zones)
+        }
     }
 
     private fun startAsForeground() {
@@ -83,6 +96,7 @@ class LocationForegroundService : Service() {
 
     override fun onDestroy() {
         client.removeLocationUpdates(callback)
+        zonesReg?.remove()
         super.onDestroy()
     }
 

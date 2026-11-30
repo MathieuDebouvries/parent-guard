@@ -3,6 +3,7 @@ package com.parentguard.app.firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.channels.awaitClose
@@ -26,6 +27,15 @@ data class SosEvent(
     val lat: Double? = null,
     val lng: Double? = null,
     val atMillis: Long = 0L,
+)
+
+/** Zone sûre définie par le parent (cercle lat/lng + rayon en mètres). */
+data class Zone(
+    val id: String,
+    val name: String,
+    val lat: Double,
+    val lng: Double,
+    val radius: Float,
 )
 
 /**
@@ -112,6 +122,35 @@ object FamilyRepository {
                 )
             }
         awaitClose { reg.remove() }
+    }
+
+    /** Côté enfant : écoute les zones définies par le parent (pour (ré)enregistrer les geofences). */
+    fun listenZones(familyId: String, onChange: (List<Zone>) -> Unit): ListenerRegistration =
+        db.collection("families").document(familyId).collection("zones")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                onChange(
+                    snap.documents.mapNotNull { d ->
+                        val lat = d.getDouble("lat") ?: return@mapNotNull null
+                        val lng = d.getDouble("lng") ?: return@mapNotNull null
+                        Zone(
+                            id = d.id,
+                            name = d.getString("name") ?: "Zone",
+                            lat = lat, lng = lng,
+                            radius = (d.getDouble("radius") ?: 150.0).toFloat()
+                        )
+                    }
+                )
+            }
+
+    /** Côté enfant : journalise une entrée/sortie de zone ("enter" | "exit"). */
+    fun writeZoneEvent(familyId: String, childName: String, zoneId: String, type: String) {
+        db.collection("families").document(familyId).collection("events").add(
+            mapOf(
+                "type" to type, "zoneId" to zoneId, "childName" to childName,
+                "at" to FieldValue.serverTimestamp()
+            )
+        )
     }
 
     /** Côté parent : observe le dernier SOS reçu. */

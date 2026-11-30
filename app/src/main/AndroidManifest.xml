@@ -104,5 +104,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- ============ Transitions de zones sûres (geofencing) ============ -->
+        <receiver
+            android:name=".geofence.GeofenceBroadcastReceiver"
+            android:exported="false" />
+
     </application>
 </manifest>
