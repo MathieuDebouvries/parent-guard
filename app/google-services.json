@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "parentguard-placeholder",
-    "storage_bucket": "parentguard-placeholder.appspot.com"
+    "project_number": "11961108569",
+    "project_id": "parentguard-3781b",
+    "storage_bucket": "parentguard-3781b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "mobilesdk_app_id": "1:11961108569:android:64b4507ccce6438fe24948",
         "android_client_info": {
           "package_name": "com.parentguard.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDUMMY0000000000000000000000000000000"
+          "current_key": "AIzaSyClnDPkcaUjqimhe5aGPW4B20Bnjdhupdk"
         }
       ],
       "services": {

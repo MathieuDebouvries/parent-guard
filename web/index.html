@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ParentGuard — Dashboard parent</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<style>
+  :root{
+    --bg:#eef1f7; --panel:#ffffff; --ink:#151a2e; --ink-soft:#5a6180; --line:#e2e6f0;
+    --primary:#2f4bff; --cyan:#16b7c9; --safe:#1fb87a; --warn:#f2a52b; --sos:#ff3b57;
+    --radius:18px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0a0d18; --panel:#161c34; --ink:#eef1fb; --ink-soft:#9aa3c4; --line:#222a44; --primary:#5a73ff; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    display:flex; flex-direction:column; min-height:100%;
+  }
+  header{
+    display:flex; align-items:center; gap:12px; padding:14px 18px;
+    background:linear-gradient(135deg,var(--primary),var(--cyan)); color:#fff;
+  }
+  header .logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);
+    display:grid;place-items:center;font-weight:700}
+  header h1{font-size:1.05rem;margin:0;letter-spacing:-.01em}
+  header p{margin:1px 0 0;font-size:.74rem;opacity:.9}
+  #status-chip{margin-left:auto;font-size:.72rem;font-weight:700;background:rgba(255,255,255,.2);
+    padding:6px 11px;border-radius:999px}
+
+  main{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px;max-width:900px;width:100%;margin:0 auto}
+  @media(min-width:760px){ main{flex-direction:row;align-items:stretch} .col-side{width:320px;flex:none} .col-map{flex:1} }
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card h2{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+
+  /* Pairing */
+  #pairing .code{font-size:2.4rem;font-weight:800;letter-spacing:10px;color:var(--primary);
+    text-align:center;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+  #pairing .hint{font-size:.82rem;color:var(--ink-soft);line-height:1.5}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;border-radius:11px;padding:9px 14px}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+
+  /* Child status */
+  .kid{display:flex;align-items:center;gap:12px}
+  .kid .av{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,var(--cyan),var(--primary));
+    color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+  .kid .name{font-weight:700}
+  .kid .sub{font-size:.78rem;color:var(--ink-soft)}
+  .pill{font-size:.68rem;font-weight:800;padding:4px 10px;border-radius:999px;margin-left:auto}
+  .pill.on{color:var(--safe);background:color-mix(in srgb,var(--safe) 16%,transparent)}
+  .pill.off{color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,transparent)}
+  .stats{display:flex;gap:10px;margin-top:14px}
+  .stat{flex:1;background:var(--bg);border-radius:13px;padding:10px;text-align:center}
+  .stat .v{font-weight:800;font-size:1.05rem}
+  .stat .l{font-size:.62rem;color:var(--ink-soft);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+  /* SOS banner */
+  #sos{display:none;background:var(--sos);color:#fff;border-radius:14px;padding:12px 14px;
+    align-items:center;gap:10px;font-weight:600}
+  #sos.show{display:flex}
+  #sos .t{font-size:.76rem;opacity:.9;font-weight:500}
+
+  /* Map */
+  .col-map{display:flex}
+  #map{flex:1;min-height:320px;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;z-index:0}
+  #map-empty{flex:1;min-height:320px;border-radius:var(--radius);border:1px dashed var(--line);
+    display:grid;place-items:center;text-align:center;color:var(--ink-soft);padding:20px}
+
+  #error{display:none;background:color-mix(in srgb,var(--sos) 12%,transparent);
+    border:1px solid color-mix(in srgb,var(--sos) 40%,transparent);color:var(--sos);
+    border-radius:12px;padding:12px;font-size:.82rem;margin:0 16px}
+  #error.show{display:block}
+  footer{padding:14px 18px;color:var(--ink-soft);font-size:.72rem;text-align:center}
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">🛡️</div>
+    <div>
+      <h1>ParentGuard</h1>
+      <p>Dashboard parent</p>
+    </div>
+    <span id="status-chip">Connexion…</span>
+  </header>
+
+  <div id="error"></div>
+
+  <main>
+    <div class="col-side" style="display:flex;flex-direction:column;gap:14px">
+      <!-- Appairage -->
+      <div class="card" id="pairing">
+        <h2>Code d'appairage</h2>
+        <div class="code" id="code">······</div>
+        <p class="hint">Saisis ce code dans l'app ParentGuard du téléphone de l'enfant
+          (écran « Relie-toi à tes parents »).</p>
+        <button class="btn btn-ghost" id="reset" style="width:100%;margin-top:6px">
+          Générer un nouveau code</button>
+      </div>
+
+      <!-- Statut enfant -->
+      <div class="card">
+        <h2>Enfant</h2>
+        <div class="kid">
+          <div class="av" id="k-av">?</div>
+          <div>
+            <div class="name" id="k-name">En attente…</div>
+            <div class="sub" id="k-sub">Pas encore connecté</div>
+          </div>
+          <span class="pill off" id="k-pill">Hors ligne</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v" id="k-batt">—</div><div class="l">Batterie</div></div>
+          <div class="stat"><div class="v" id="k-seen">—</div><div class="l">Vu</div></div>
+          <div class="stat"><div class="v" id="k-coord">—</div><div class="l">Position</div></div>
+        </div>
+      </div>
+
+      <!-- SOS -->
+      <div id="sos">
+        <span style="font-size:1.3rem">🚨</span>
+        <div><div id="sos-title">Alerte SOS</div><div class="t" id="sos-time"></div></div>
+      </div>
+    </div>
+
+    <div class="col-map">
+      <div id="map-empty">📍<br>En attente de la position de l'enfant…</div>
+      <div id="map" style="display:none"></div>
+    </div>
+  </main>
+
+  <footer>
+    ParentGuard · dashboard parent auto-hébergé. La position remonte quand l'app enfant partage sa localisation.
+  </footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, collection, onSnapshot, query, orderBy, limit, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  /* =========================================================================
+     CONFIG FIREBASE — pré-remplie depuis ton google-services.json.
+     Si la connexion échoue (erreur de clé API), crée une app "Web" dans
+     Firebase (Paramètres du projet → Tes applications → </>), puis remplace
+     l'objet ci-dessous par le firebaseConfig affiché.
+     ========================================================================= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyClnDPkcaUjqimhe5aGPW4B20Bnjdhupdk",
+    authDomain: "parentguard-3781b.firebaseapp.com",
+    projectId: "parentguard-3781b",
+    storageBucket: "parentguard-3781b.firebasestorage.app",
+    messagingSenderId: "11961108569",
+    appId: "1:11961108569:android:64b4507ccce6438fe24948"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const $ = (id) => document.getElementById(id);
+  const chip = $("status-chip");
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const genCode = () => Array.from({length:6}, () => ALPHABET[Math.floor(Math.random()*ALPHABET.length)]).join("");
+
+  function showError(msg){ const e=$("error"); e.textContent=msg; e.classList.add("show"); }
+  function ago(ms){
+    if(!ms) return "—";
+    const s=Math.floor((Date.now()-ms)/1000);
+    if(s<60) return "à l'instant";
+    if(s<3600) return "il y a "+Math.floor(s/60)+" min";
+    if(s<86400) return "il y a "+Math.floor(s/3600)+" h";
+    return "il y a "+Math.floor(s/86400)+" j";
+  }
+
+  let familyId = localStorage.getItem("pg_familyId");
+  let code = localStorage.getItem("pg_code");
+  let map, marker, lastLat, lastLng;
+  let lastChild = null, lastSos = null;
+
+  async function ensureFamily(){
+    if(!familyId || !code){
+      familyId = doc(collection(db,"families")).id;
+      code = genCode();
+      await setDoc(doc(db,"families",familyId), { createdAt: serverTimestamp(), createdBy: auth.currentUser.uid });
+      await setDoc(doc(db,"pairingCodes",code), { familyId });
+      localStorage.setItem("pg_familyId", familyId);
+      localStorage.setItem("pg_code", code);
+    }
+    $("code").textContent = code;
+  }
+
+  function initMap(lat,lng){
+    $("map-empty").style.display="none";
+    $("map").style.display="block";
+    if(!map){
+      map = L.map("map").setView([lat,lng], 16);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        { maxZoom:19, attribution:"© OpenStreetMap" }).addTo(map);
+      marker = L.marker([lat,lng]).addTo(map);
+      setTimeout(()=>map.invalidateSize(), 100);
+    } else if(lat!==lastLat || lng!==lastLng){
+      marker.setLatLng([lat,lng]);
+      map.setView([lat,lng]);
+    }
+    lastLat=lat; lastLng=lng;
+  }
+
+  function updateChild(d){
+    lastChild = d;
+    if(!d){ return; }
+    const name = d.name || "Enfant";
+    $("k-name").textContent = name;
+    $("k-av").textContent = name.charAt(0).toUpperCase();
+    const seen = d.updatedAt?.toMillis ? d.updatedAt.toMillis() : 0;
+    const online = seen && (Date.now()-seen) < 5*60*1000;
+    const pill = $("k-pill");
+    pill.textContent = online ? "En ligne" : "Hors ligne";
+    pill.className = "pill " + (online ? "on":"off");
+    $("k-batt").textContent = (typeof d.battery==="number" && d.battery>=0) ? d.battery+"%" : "—";
+    $("k-seen").textContent = ago(seen);
+    if(typeof d.lat==="number" && typeof d.lng==="number"){
+      $("k-sub").textContent = "Position partagée";
+      $("k-coord").textContent = d.lat.toFixed(3)+","+d.lng.toFixed(3);
+      initMap(d.lat, d.lng);
+    } else {
+      $("k-sub").textContent = "Connecté, en attente de position";
+    }
+  }
+
+  function updateSos(d){
+    lastSos = d;
+    const box = $("sos");
+    if(!d){ box.classList.remove("show"); return; }
+    const at = d.at?.toMillis ? d.at.toMillis() : 0;
+    const recent = at && (Date.now()-at) < 10*60*1000;
+    if(recent){
+      $("sos-title").textContent = "🆘 SOS de " + (d.name || "l'enfant");
+      $("sos-time").textContent = ago(at) + (typeof d.lat==="number" ? " · position jointe" : "");
+      box.classList.add("show");
+    } else {
+      box.classList.remove("show");
+    }
+  }
+
+  function listen(){
+    onSnapshot(collection(db,"families",familyId,"children"),
+      (snap)=> updateChild(snap.docs[0]?.data() || null),
+      (err)=> showError("Lecture position: "+err.message));
+    onSnapshot(query(collection(db,"families",familyId,"sos"), orderBy("at","desc"), limit(1)),
+      (snap)=> updateSos(snap.docs[0]?.data() || null),
+      (err)=> showError("Lecture SOS: "+err.message));
+  }
+
+  $("reset").addEventListener("click", async ()=>{
+    localStorage.removeItem("pg_familyId");
+    localStorage.removeItem("pg_code");
+    location.reload();
+  });
+
+  // Rafraîchit les libellés "il y a X" et l'état en ligne chaque 30 s.
+  setInterval(()=>{ if(lastChild) updateChild(lastChild); if(lastSos) updateSos(lastSos); }, 30000);
+
+  signInAnonymously(auth).catch((e)=>{
+    chip.textContent = "Erreur";
+    showError("Connexion Firebase échouée : "+e.code+". Vérifie que l'authentification anonyme est activée "+
+      "et que le domaine de ce site est autorisé (Auth → Settings → Authorized domains). "+
+      "Si l'erreur mentionne la clé API, crée une app Web dans Firebase et remplace firebaseConfig.");
+  });
+
+  onAuthStateChanged(auth, async (user)=>{
+    if(!user) return;
+    chip.textContent = "Connecté";
+    try{
+      await ensureFamily();
+      listen();
+    }catch(e){
+      showError("Initialisation échouée : "+e.message);
+    }
+  });
+</script>
+</body>
+</html>
