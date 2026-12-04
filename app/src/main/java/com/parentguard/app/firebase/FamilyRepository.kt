@@ -6,6 +6,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -171,6 +172,32 @@ object FamilyRepository {
                 )
             }
         awaitClose { reg.remove() }
+    }
+
+    // ----------------------------- Push SOS (FCM) -----------------------------
+
+    /**
+     * Côté parent : enregistre le token FCM de cet appareil sous
+     * families/{familyId}/parents/{uid}, pour que la Cloud Function puisse lui
+     * envoyer un push lors d'un SOS (même app fermée).
+     */
+    suspend fun saveParentToken(familyId: String, token: String) {
+        val me = ensureSignedIn()
+        db.collection("families").document(familyId).collection("parents").document(me)
+            .set(
+                mapOf(
+                    "fcmToken" to token,
+                    "platform" to "android",
+                    "updatedAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            ).await()
+    }
+
+    /** Côté parent : récupère le token FCM courant puis l'enregistre. */
+    suspend fun registerParentToken(familyId: String) {
+        val token = FirebaseMessaging.getInstance().token.await()
+        saveParentToken(familyId, token)
     }
 
     /** Code à 6 caractères, sans caractères ambigus (0/O, 1/I). */

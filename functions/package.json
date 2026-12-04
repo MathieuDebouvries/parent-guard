@@ -1,0 +1,13 @@
+{
+  "name": "parentguard-functions",
+  "description": "Cloud Functions ParentGuard : push d'alerte SOS vers les parents",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "private": true,
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "firebase-functions": "^6.1.0"
+  }
+}
