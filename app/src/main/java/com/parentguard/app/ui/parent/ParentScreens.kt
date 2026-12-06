@@ -28,7 +28,6 @@ import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.listen.ListenForegroundService
 import kotlinx.coroutines.flow.flowOf
 import com.parentguard.app.location.LocationForegroundService
-import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.schedule.BlockRule
 import com.parentguard.app.ui.components.*
 import com.parentguard.app.ui.theme.*
