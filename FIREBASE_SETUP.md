@@ -17,28 +17,16 @@ Le fichier `app/google-services.json` fourni est un **placeholder** : il permet 
 ## 3. Activer les services
 
 - **Authentication** → *Sign-in method* → active **Anonyme**.
-- **Firestore Database** → *Créer une base* → mode **production**, puis colle ces règles
-  (de test, à durcir avant toute mise en production) :
+- **Firestore Database** → *Créer une base* → mode **production**, puis colle les règles
+  du fichier [`firestore.rules`](firestore.rules) dans l'onglet **Règles** → **Publier**.
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    // Appairage : lisible par tout utilisateur authentifié (code à usage ciblé)
-    match /pairingCodes/{code} {
-      allow read, write: if request.auth != null;
-    }
-    // Données de famille : réservées aux utilisateurs authentifiés
-    match /families/{familyId}/{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-```
+Ces règles **durcies** réservent les données de chaque famille à ses **membres**
+(le parent créateur, l'enfant rattaché, ou un parent avec token FCM). L'appartenance
+est dérivée des données déjà écrites par l'app — aucune migration n'est nécessaire,
+et les appareils déjà appairés restent membres.
 
-> ⚠️ Ces règles autorisent tout compte authentifié à lire/écrire toute famille.
-> Avant une vraie mise en service, restreins l'accès aux membres de la famille
-> (vérifier l'appartenance via un champ `members`).
+> Historique : une première version « de test » autorisait tout compte authentifié à
+> lire/écrire toute famille. Elle est remplacée par `firestore.rules`.
 
 ## 4. (Plus tard) Push SOS en arrière-plan
 
