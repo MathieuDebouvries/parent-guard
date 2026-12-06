@@ -7,6 +7,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.parentguard.app.schedule.BlockRule
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -199,6 +200,35 @@ object FamilyRepository {
         val token = FirebaseMessaging.getInstance().token.await()
         saveParentToken(familyId, token)
     }
+
+    // ----------------------------- Règles de blocage -----------------------------
+
+    /** Côté parent : crée ou met à jour une règle de blocage. */
+    suspend fun saveBlockRule(familyId: String, rule: BlockRule) {
+        db.collection("families").document(familyId).collection("blockRules")
+            .document(rule.id).set(rule.toMap()).await()
+    }
+
+    /** Côté parent : supprime une règle. */
+    suspend fun deleteBlockRule(familyId: String, ruleId: String) {
+        db.collection("families").document(familyId).collection("blockRules")
+            .document(ruleId).delete().await()
+    }
+
+    /** Côté enfant : récupère toutes les règles (lecture ponctuelle). */
+    suspend fun getBlockRules(familyId: String): List<BlockRule> {
+        val snap = db.collection("families").document(familyId)
+            .collection("blockRules").get().await()
+        return snap.documents.mapNotNull { d -> BlockRule.fromMap(d.id, d.data ?: emptyMap()) }
+    }
+
+    /** Observe les règles en temps réel (écran parent). */
+    fun listenBlockRules(familyId: String, onChange: (List<BlockRule>) -> Unit): ListenerRegistration =
+        db.collection("families").document(familyId).collection("blockRules")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                onChange(snap.documents.mapNotNull { d -> BlockRule.fromMap(d.id, d.data ?: emptyMap()) })
+            }
 
     /** Code à 6 caractères, sans caractères ambigus (0/O, 1/I). */
     private fun generateCode(): String {
