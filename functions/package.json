@@ -2,7 +2,7 @@
   "name": "parentguard-functions",
   "description": "Cloud Functions ParentGuard : push d'alerte SOS vers les parents",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "index.js",
   "private": true,
