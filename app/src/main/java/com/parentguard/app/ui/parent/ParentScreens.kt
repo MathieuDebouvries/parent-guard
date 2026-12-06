@@ -17,8 +17,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
 import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.listen.ListenForegroundService
+import kotlinx.coroutines.flow.flowOf
 import com.parentguard.app.location.LocationForegroundService
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.schedule.BlockRule
@@ -44,45 +52,60 @@ private fun ScreenTitle(title: String, subtitle: String) {
 
 /* ----------------------------- CARTE ----------------------------- */
 @Composable
-fun ParentMapScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
+fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
+    val familyId = prefs.familyId
+
+    // Position de l'enfant observée en temps réel depuis Firestore.
+    val childFlow = remember(familyId) {
+        if (familyId != null) FamilyRepository.observeChild(familyId) else flowOf(null)
+    }
+    val child by childFlow.collectAsState(initial = null)
+    val childLatLng = child?.let { c ->
+        val la = c.lat
+        val lo = c.lng
+        if (la != null && lo != null) LatLng(la, lo) else null
+    }
+
+    val cam = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(48.8566, 2.3522), 11f) // Paris par défaut
+    }
+    LaunchedEffect(childLatLng) {
+        childLatLng?.let { cam.position = CameraPosition.fromLatLngZoom(it, 15f) }
+    }
+
     Column(modifier.screen()) {
         ScreenTitle("Localisation", "Position en temps réel")
 
-        // Aperçu carte. La vraie carte nécessite le SDK Google Maps + clé API.
         Box(
-            Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.Place, null, tint = Primary, modifier = Modifier.size(34.dp))
-                Text("Carte Google Maps", style = MaterialTheme.typography.titleMedium)
-                Text("À brancher : Maps SDK + clé API",
+            GoogleMap(modifier = Modifier.fillMaxSize(), cameraPositionState = cam) {
+                childLatLng?.let {
+                    Marker(state = MarkerState(position = it), title = child?.name ?: "Enfant")
+                }
+            }
+            if (childLatLng == null) {
+                Text(
+                    "En attente de la position de l'enfant…",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
+
         Spacer(Modifier.height(12.dp))
+        val battery = child?.battery ?: -1
         PgCard {
-            RowItem(Icons.Rounded.Place, Primary, "École Jules-Ferry", "12 rue des Lilas · précis à 8 m") {
-                StatusPill("Zone sûre", Safe)
+            RowItem(
+                Icons.Rounded.Place, Primary,
+                child?.name?.ifBlank { "Enfant" } ?: "Enfant",
+                if (childLatLng != null) "Position partagée" else "Aucune position reçue"
+            ) {
+                StatusPill(if (battery in 0..100) "$battery%" else "—", if (childLatLng != null) Safe else Warn)
             }
         }
-
-        Button(
-            onClick = { LocationForegroundService.start(context) },
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-        ) { Text("Démarrer le suivi de position") }
-        OutlinedButton(
-            onClick = { LocationForegroundService.stop(context) },
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-        ) { Text("Arrêter le suivi") }
-
-        SectionLabel("Zones sûres")
-        SafeZoneRow(Icons.Rounded.Home, Safe, "Maison", initial = true)
-        Spacer(Modifier.height(9.dp))
-        SafeZoneRow(Icons.Rounded.School, Warn, "École", initial = true)
         Spacer(Modifier.height(16.dp))
     }
 }

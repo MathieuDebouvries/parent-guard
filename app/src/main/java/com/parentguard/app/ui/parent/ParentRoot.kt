@@ -99,7 +99,7 @@ fun ParentRoot(prefs: AppPrefs) {
                 onOpenTab = { tab = it.toTab() },
                 onOpenProtection = { showProtection = true }
             )
-            ParentTab.MAP -> ParentMapScreen(m)
+            ParentTab.MAP -> ParentMapScreen(prefs, m)
             ParentTab.LISTEN -> ParentListenScreen(m)
             ParentTab.BLOCK -> ParentBlockScreen(prefs, m)
             ParentTab.CONTACTS -> ParentContactsScreen(m)
