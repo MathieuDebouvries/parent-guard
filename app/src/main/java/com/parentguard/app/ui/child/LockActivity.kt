@@ -2,6 +2,7 @@ package com.parentguard.app.ui.child
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -23,13 +23,35 @@ import com.parentguard.app.ui.theme.Cyan
 
 /**
  * Écran de verrouillage affiché pendant une pause programmée.
- * Lancé par-dessus les autres apps. L'appui "retour" est volontairement neutralisé ;
+ * Lancé par-dessus les autres apps. L'appui "retour" est neutralisé ;
  * seuls les appels et le SOS restent accessibles (à câbler côté système).
+ *
+ * Se referme automatiquement dès que la pause se termine : on observe le flag
+ * `blocking_active` (remis à faux par BlockingAlarmReceiver à l'heure de fin).
  */
 class LockActivity : ComponentActivity() {
 
+    private val prefs: SharedPreferences by lazy {
+        getSharedPreferences(PREFS, MODE_PRIVATE)
+    }
+
+    private val blockingListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+            if (key == KEY_BLOCK && !sp.getBoolean(KEY_BLOCK, false)) finish()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Si la pause est déjà terminée, ne pas afficher l'écran.
+        if (!prefs.getBoolean(KEY_BLOCK, false)) {
+            finish()
+            return
+        }
+        prefs.registerOnSharedPreferenceChangeListener(blockingListener)
+
+        val until = intent.getStringExtra(EXTRA_UNTIL)
+
         setContent {
             Box(
                 Modifier.fillMaxSize()
@@ -48,9 +70,10 @@ class LockActivity : ComponentActivity() {
                     Text("C'est l'heure de la pause 🌙", color = Color.White,
                         style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(10.dp))
-                    Text("21:00", color = Color.White, fontSize = 44.sp)
-                    Text("Débloqué demain à 07:00", color = Color(0xFF8EA0D8),
-                        style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        if (until != null) "Débloqué à $until" else "Débloqué à la fin de la pause",
+                        color = Color(0xFF8EA0D8), fontSize = 20.sp
+                    )
                     Spacer(Modifier.height(16.dp))
                     Text("Les appels et le bouton SOS restent disponibles.",
                         color = Color(0xFF9AA3C4), textAlign = TextAlign.Center,
@@ -60,14 +83,26 @@ class LockActivity : ComponentActivity() {
         }
     }
 
-    // Neutralise le retour pendant la pause (démo).
+    override fun onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(blockingListener)
+        super.onDestroy()
+    }
+
+    // Neutralise le retour pendant la pause.
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() { /* bloqué volontairement */ }
 
     companion object {
-        fun show(context: Context) {
+        private const val PREFS = "parentguard"
+        private const val KEY_BLOCK = "blocking_active"
+        const val EXTRA_UNTIL = "extra_until"
+
+        /** Affiche l'écran de pause. [until] = heure de fin lisible (ex. "07:00"), optionnelle. */
+        fun show(context: Context, until: String? = null) {
             context.startActivity(
                 Intent(context, LockActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .apply { if (until != null) putExtra(EXTRA_UNTIL, until) }
             )
         }
     }
