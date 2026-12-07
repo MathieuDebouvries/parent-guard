@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité — ParentGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette : bleu nuit (identité ParentGuard) + cyan accent, neutres tirant vers le bleu.
+     Layout : une colonne lisible ~68ch, en-tête calme, corps en sections espacées. */
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --ink: #1a2238;
+    --ink-soft: #52607f;
+    --line: #e2e7f1;
+    --accent: #1766c4;
+    --accent-soft: #e8f0fb;
+    --warn-bg: #fff6e6;
+    --warn-line: #f0d08a;
+    --warn-ink: #7a5600;
+    --radius: 16px;
+    --display: "Fraunces", Georgia, serif;
+    --body: "Inter", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0b0f1d;
+      --surface: #131a2e;
+      --ink: #eef1fa;
+      --ink-soft: #9aa6c6;
+      --line: #273150;
+      --accent: #5fa2ef;
+      --accent-soft: #19243f;
+      --warn-bg: #2a2310;
+      --warn-line: #5c4a1c;
+      --warn-ink: #e9c877;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0f1d;
+    --surface: #131a2e;
+    --ink: #eef1fa;
+    --ink-soft: #9aa6c6;
+    --line: #273150;
+    --accent: #5fa2ef;
+    --accent-soft: #19243f;
+    --warn-bg: #2a2310;
+    --warn-line: #5c4a1c;
+    --warn-ink: #e9c877;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  header.masthead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .logo {
+    flex: none;
+    width: 46px; height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--accent), #0d4c99);
+    display: grid; place-items: center;
+    color: #fff;
+  }
+  .logo svg { width: 24px; height: 24px; }
+  .brand { font-family: var(--display); font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+  .brand small { display: block; font-family: var(--body); font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); letter-spacing: 0; }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 1.3rem + 2.5vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 32px 0 10px;
+  }
+  .updated { color: var(--ink-soft); font-size: 0.95rem; margin: 0 0 28px; }
+  .lede { font-size: 1.12rem; color: var(--ink); margin: 0 0 8px; }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: -0.01em;
+    margin: 42px 0 4px;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  h2 .n {
+    font-family: var(--body);
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 2px 10px;
+    position: relative; top: -2px;
+  }
+  p { margin: 12px 0; }
+  a { color: var(--accent); }
+  strong { font-weight: 600; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 4px 22px;
+    margin-top: 16px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 0.97rem; }
+  .table-scroll { overflow-x: auto; }
+  th, td { text-align: left; padding: 11px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 500; white-space: nowrap; }
+
+  .note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: var(--warn-ink);
+    border-radius: 13px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 0.97rem;
+  }
+  .note strong { color: inherit; }
+
+  ul { padding-left: 1.2em; }
+  li { margin: 6px 0; }
+
+  .contact {
+    margin-top: 44px;
+    padding: 22px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+  }
+  .contact a { font-weight: 600; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/>
+      </svg>
+    </span>
+    <span class="brand">ParentGuard<small>Contrôle parental bienveillant</small></span>
+  </header>
+
+  <h1>Politique de confidentialité</h1>
+  <p class="updated">Dernière mise à jour : 7 décembre 2026</p>
+
+  <p class="lede">ParentGuard est une application de contrôle parental <strong>bienveillante et transparente</strong> : l'enfant sait que l'application est installée sur son téléphone.</p>
+  <p>La présente politique explique quelles données sont traitées, pourquoi, et quels sont vos droits.</p>
+
+  <div class="note">
+    <strong>Document à faire relire.</strong> Le traitement de données de localisation d'un <strong>mineur</strong> relève du RGPD. Avant toute diffusion large, il est recommandé de faire valider ce texte par un professionnel.
+  </div>
+
+  <h2><span class="n">1</span>Éditeur / responsable du traitement</h2>
+  <div class="card">
+    <table>
+      <tbody>
+        <tr><td>Éditeur</td><td>Bertrand Sven</td></tr>
+        <tr><td>Contact</td><td><a href="mailto:parent.guard3675@gmail.com">parent.guard3675@gmail.com</a></td></tr>
+        <tr><td>Pays</td><td>Belgique</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="n">2</span>À qui s'adresse l'application</h2>
+  <p>ParentGuard s'installe sur <strong>deux téléphones</strong> reliés par un code d'appairage :</p>
+  <ul>
+    <li>le téléphone du <strong>parent</strong> (qui consulte les informations) ;</li>
+    <li>le téléphone de l'<strong>enfant</strong> (dont certaines informations sont partagées avec le parent).</li>
+  </ul>
+  <p>L'installation et la configuration sont réalisées par le <strong>titulaire de l'autorité parentale</strong>, qui consent au traitement décrit ci-dessous pour son enfant mineur.</p>
+
+  <h2><span class="n">3</span>Données traitées</h2>
+  <p>Selon les autorisations accordées sur le téléphone de l'enfant, l'application peut traiter :</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Donnée</th><th>Origine</th><th>Finalité</th></tr></thead>
+      <tbody>
+        <tr><td>Position GPS de l'enfant</td><td>Téléphone enfant</td><td>Permettre au parent de localiser l'enfant et de recevoir des alertes de zone</td></tr>
+        <tr><td>Niveau de batterie</td><td>Téléphone enfant</td><td>Informer le parent de l'autonomie restante</td></tr>
+        <tr><td>Répertoire (noms + numéros)</td><td>Téléphone enfant</td><td>Permettre au parent de consulter les contacts de l'enfant</td></tr>
+        <tr><td>Événements d'entrée/sortie de zone</td><td>Téléphone enfant</td><td>Alerter le parent quand l'enfant entre ou sort d'une zone définie</td></tr>
+        <tr><td>Alertes SOS (horodatage + position)</td><td>Téléphone enfant</td><td>Prévenir le parent en cas d'urgence</td></tr>
+        <tr><td>Zones sûres (nom, centre, rayon)</td><td>Téléphone parent</td><td>Définir les zones à surveiller</td></tr>
+        <tr><td>Horaires de blocage</td><td>Téléphone parent</td><td>Programmer les pauses d'utilisation du téléphone</td></tr>
+        <tr><td>Identifiant d'appareil anonyme</td><td>Généré par Firebase</td><td>Relier parent et enfant sans compte nominatif</td></tr>
+        <tr><td>Jeton de notification (FCM)</td><td>Google Firebase</td><td>Envoyer les notifications push (ex. alerte SOS)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>L'application <strong>ne collecte pas</strong> : nom de compte Google, adresse e-mail, mot de passe, historique de navigation, ni contenu des messages.</p>
+  <div class="note">
+    <strong>Fonction d'écoute audio.</strong> Cette version <strong>n'enregistre aucun son</strong>. Si une future version propose l'écoute de l'environnement de l'enfant, elle sera transparente : notification visible et voyant micro actifs sur le téléphone de l'enfant pendant l'écoute.
+  </div>
+
+  <h2><span class="n">4</span>Finalités et base légale</h2>
+  <p>Les données sont traitées uniquement pour fournir les fonctionnalités de contrôle parental ci-dessus. La base légale est le <strong>consentement</strong> du titulaire de l'autorité parentale (et, selon l'âge, de l'enfant), recueilli à l'installation.</p>
+  <p>Nous <strong>ne vendons pas</strong> vos données et ne les utilisons <strong>pas à des fins publicitaires</strong>.</p>
+
+  <h2><span class="n">5</span>Données concernant un mineur</h2>
+  <p>ParentGuard traite des données d'un enfant mineur à la seule initiative et sous la responsabilité de son parent ou tuteur. L'enfant est <strong>informé</strong> de la présence de l'application (principe de transparence). Le parent peut à tout moment supprimer les données (voir §8).</p>
+
+  <h2><span class="n">6</span>Partage des données</h2>
+  <ul>
+    <li>Les données sont <strong>partagées entre les membres d'une même famille</strong> (parent et enfant appairés).</li>
+    <li>Elles sont hébergées et traitées par <strong>Google Firebase</strong> (Authentication, Cloud Firestore, Cloud Messaging, Cloud Functions) en tant que <strong>sous-traitant technique</strong>. Voir la <a href="https://policies.google.com/privacy" rel="noopener">politique de confidentialité de Google</a>.</li>
+    <li>L'affichage de la carte utilise <strong>Google Maps SDK</strong>.</li>
+    <li>Aucune donnée n'est vendue ni transmise à des tiers à des fins commerciales.</li>
+  </ul>
+  <p>Les règles d'accès à la base de données restreignent la lecture et l'écriture aux <strong>membres de la famille concernée</strong>.</p>
+
+  <h2><span class="n">7</span>Transferts hors UE</h2>
+  <p>Les services Google peuvent traiter des données en dehors de l'Union européenne, dans le cadre des garanties prévues par Google (clauses contractuelles types). Voir le lien ci-dessus.</p>
+
+  <h2><span class="n">8</span>Conservation et suppression</h2>
+  <ul>
+    <li>Les données sont conservées tant que l'application reste appairée et utilisée.</li>
+    <li>Le parent peut <strong>supprimer</strong> les zones, les règles et dissocier les appareils.</li>
+    <li>Pour une <strong>suppression complète</strong> des données de la famille, écrivez-nous à <a href="mailto:parent.guard3675@gmail.com">parent.guard3675@gmail.com</a> ; la demande est traitée sous 30 jours.</li>
+  </ul>
+
+  <h2><span class="n">9</span>Sécurité</h2>
+  <ul>
+    <li>Authentification des appareils via Firebase.</li>
+    <li>Accès aux données restreint aux membres de la famille par des règles serveur.</li>
+    <li>Les communications avec Firebase sont chiffrées (HTTPS/TLS).</li>
+  </ul>
+  <p>Aucun système n'étant infaillible, nous ne pouvons garantir une sécurité absolue.</p>
+
+  <h2><span class="n">10</span>Vos droits (RGPD)</h2>
+  <p>Vous disposez des droits d'<strong>accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité</strong> sur les données traitées. Pour les exercer, écrivez à <a href="mailto:parent.guard3675@gmail.com">parent.guard3675@gmail.com</a>.</p>
+  <p>Vous pouvez aussi introduire une réclamation auprès de l'autorité de contrôle compétente. En Belgique, il s'agit de l'<strong>Autorité de protection des données (APD)</strong> — <a href="https://www.autoriteprotectiondonnees.be" rel="noopener">www.autoriteprotectiondonnees.be</a>.</p>
+
+  <h2><span class="n">11</span>Autorisations Android utilisées</h2>
+  <p>Localisation (y compris en arrière-plan), Contacts, Notifications, Alarmes exactes, Affichage par-dessus les autres applications, Micro (si l'écoute est activée dans une future version) et Administrateur de l'appareil (anti-désinstallation). Chaque autorisation sert uniquement la fonctionnalité correspondante décrite au §3.</p>
+
+  <h2><span class="n">12</span>Modifications</h2>
+  <p>Cette politique peut être mise à jour. La date en haut de page indique la dernière version. En cas de changement important, nous vous en informerons dans l'application.</p>
+
+  <div class="contact">
+    <h2 style="margin-top:0"><span class="n">13</span>Contact</h2>
+    <p style="margin-bottom:0">Pour toute question relative à cette politique ou à vos données : <a href="mailto:parent.guard3675@gmail.com">parent.guard3675@gmail.com</a></p>
+  </div>
+
+  <footer>
+    ParentGuard — application de contrôle parental pour Android. Éditeur : Bertrand Sven, Belgique.
+  </footer>
+
+</div>
+</body>
+</html>
