@@ -70,7 +70,7 @@ fun ParentRoot(prefs: AppPrefs) {
             ParentTab.MAP -> ParentMapScreen(m)
             ParentTab.LISTEN -> ParentListenScreen(m)
             ParentTab.BLOCK -> ParentBlockScreen(prefs, m)
-            ParentTab.CONTACTS -> ParentContactsScreen(m)
+            ParentTab.CONTACTS -> ParentContactsScreen(prefs, m)
         }
     }
 }

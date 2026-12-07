@@ -38,6 +38,12 @@ data class Zone(
     val radius: Float,
 )
 
+/** Un contact du répertoire de l'enfant. */
+data class Contact(
+    val name: String = "",
+    val phone: String = "",
+)
+
 /**
  * Accès Firestore pour relier parent et enfant.
  *
@@ -169,6 +175,36 @@ object FamilyRepository {
                         atMillis = doc.getTimestamp("at")?.toDate()?.time ?: 0L,
                     )
                 )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    // ----------------------------- Répertoire (contacts) -----------------------------
+
+    /** Côté enfant : envoie le répertoire (lecture seule par le parent). */
+    fun saveChildContacts(familyId: String, contacts: List<Contact>) {
+        db.collection("families").document(familyId).collection("childData").document("contacts")
+            .set(
+                mapOf(
+                    "items" to contacts.map { mapOf("name" to it.name, "phone" to it.phone) },
+                    "count" to contacts.size,
+                    "updatedAt" to FieldValue.serverTimestamp(),
+                )
+            )
+    }
+
+    /** Côté parent : observe le répertoire de l'enfant. */
+    fun observeContacts(familyId: String): Flow<List<Contact>> = callbackFlow {
+        val reg = db.collection("families").document(familyId)
+            .collection("childData").document("contacts")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { trySend(emptyList()); return@addSnapshotListener }
+                @Suppress("UNCHECKED_CAST")
+                val items = snap?.get("items") as? List<Map<String, Any?>>
+                val list = items?.map {
+                    Contact(it["name"] as? String ?: "", it["phone"] as? String ?: "")
+                } ?: emptyList()
+                trySend(list)
             }
         awaitClose { reg.remove() }
     }
