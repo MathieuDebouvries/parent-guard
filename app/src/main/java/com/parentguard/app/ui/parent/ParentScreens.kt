@@ -24,6 +24,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.firebase.Contact
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.listen.ListenForegroundService
 import kotlinx.coroutines.flow.flowOf
@@ -411,42 +412,56 @@ private fun TimePickerDialog(
 }
 
 /* ----------------------------- CONTACTS ----------------------------- */
-private data class ContactItem(val name: String, val phone: String, val approved: Boolean)
-
 @Composable
-fun ParentContactsScreen(modifier: Modifier = Modifier) {
-    // Échantillon. La vraie liste se lit via ContentResolver + permission READ_CONTACTS.
-    val contacts = listOf(
-        ContactItem("Maman", "06 12 34 56 78", true),
-        ContactItem("Papa", "06 98 76 54 32", true),
-        ContactItem("Mamie", "06 11 22 33 44", true),
-        ContactItem("Numéro inconnu", "07 55 44 33 22 · 3 appels", false),
-    )
+fun ParentContactsScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
+    val familyId = prefs.familyId
+    val flow = remember(familyId) {
+        if (familyId != null) FamilyRepository.observeContacts(familyId) else flowOf(emptyList())
+    }
+    val contacts by flow.collectAsState(initial = emptyList())
+
     Column(modifier.screen()) {
         ScreenTitle("Répertoire", "Contacts de l'enfant · ${contacts.size}")
-        PgCard {
-            contacts.forEachIndexed { i, c ->
-                if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(36.dp).background(
-                            if (c.approved) Primary else Warn, RoundedCornerShape(18.dp)
-                        ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(if (c.approved) c.name.take(1) else "?", color = Color.White,
-                            fontWeight = FontWeight.SemiBold)
+        when {
+            familyId == null -> ContactsHint("Appaire d'abord un enfant.")
+            contacts.isEmpty() -> ContactsHint(
+                "Aucun contact reçu. Vérifie que l'app de l'enfant a la permission Contacts et une connexion internet."
+            )
+            else -> PgCard {
+                contacts.forEachIndexed { i, c ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(36.dp).background(Primary, RoundedCornerShape(18.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                c.name.take(1).uppercase().ifBlank { "?" },
+                                color = Color.White, fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                c.phone, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
-                    Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(c.name, style = MaterialTheme.typography.titleMedium)
-                        Text(c.phone, style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    StatusPill(if (c.approved) "Approuvé" else "À vérifier", if (c.approved) Safe else Warn)
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
     }
+}
+
+@Composable
+private fun ContactsHint(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
 }

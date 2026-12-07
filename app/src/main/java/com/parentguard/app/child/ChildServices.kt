@@ -46,5 +46,16 @@ object ChildServices {
                 }
             }
         }
+
+        // Répertoire : lit les contacts du téléphone et les envoie au parent (si autorisé).
+        val familyId = prefs.familyId
+        if (familyId != null && Perms.contacts(context)) {
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching {
+                    val contacts = ContactsReader.read(context)
+                    FamilyRepository.saveChildContacts(familyId, contacts)
+                }
+            }
+        }
     }
 }
