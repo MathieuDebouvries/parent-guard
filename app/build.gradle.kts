@@ -13,6 +13,15 @@ val mapsApiKey: String = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }.getProperty("MAPS_API_KEY", "")
 
+// Signature de release, lue depuis keystore.properties (non versionné).
+// Voir keystore.properties.example pour le modèle. Absent → build release non signé
+// (le build debug et la CI continuent de fonctionner).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val hasReleaseKeystore = keystoreProps.getProperty("storeFile") != null
+
 android {
     namespace = "com.parentguard.app"
     compileSdk = 36
@@ -30,6 +39,17 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -37,6 +57,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Signé seulement si keystore.properties est présent (clé d'upload Play App Signing).
+            if (hasReleaseKeystore) signingConfig = signingConfigs.getByName("release")
         }
     }
 

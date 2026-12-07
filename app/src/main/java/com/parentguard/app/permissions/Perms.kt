@@ -33,9 +33,6 @@ object Perms {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) locationForeground(context)
         else has(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 
-    fun microphone(context: Context): Boolean =
-        has(context, Manifest.permission.RECORD_AUDIO)
-
     fun contacts(context: Context): Boolean =
         has(context, Manifest.permission.READ_CONTACTS)
 

@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
@@ -133,10 +132,6 @@ fun ParentDashboardScreen(
         SectionLabel("Accès rapide")
         QuickCard(Icons.Rounded.Place, Primary, "Localiser $name", "Carte en temps réel · zones sûres",
             pill = "Live" to Safe) { onOpenTab(QuickTarget.MAP) }
-        Spacer(Modifier.height(10.dp))
-        QuickCard(Icons.Rounded.Mic, Cyan, "Écoute transparente", "Avec notification côté enfant") {
-            onOpenTab(QuickTarget.LISTEN)
-        }
         Spacer(Modifier.height(10.dp))
         QuickCard(Icons.Rounded.Block, Warn, "Blocage & horaires", "Pause prévue à 21:00",
             pill = "3 règles" to Warn) { onOpenTab(QuickTarget.BLOCK) }
