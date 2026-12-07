@@ -20,12 +20,17 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
+import android.text.format.DateUtils
+import com.google.maps.android.compose.Circle
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
+import com.parentguard.app.firebase.Zone
 import com.parentguard.app.listen.ListenForegroundService
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import java.util.UUID
 import com.parentguard.app.location.LocationForegroundService
 import com.parentguard.app.schedule.BlockRule
 import com.parentguard.app.schedule.SampleRules
@@ -50,9 +55,9 @@ private fun ScreenTitle(title: String, subtitle: String) {
 /* ----------------------------- CARTE ----------------------------- */
 @Composable
 fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
     val familyId = prefs.familyId
 
-    // Position de l'enfant observée en temps réel depuis Firestore.
     val childFlow = remember(familyId) {
         if (familyId != null) FamilyRepository.observeChild(familyId) else flowOf(null)
     }
@@ -63,6 +68,13 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
         if (la != null && lo != null) LatLng(la, lo) else null
     }
 
+    val zones by remember(familyId) {
+        if (familyId != null) FamilyRepository.observeZones(familyId) else flowOf(emptyList())
+    }.collectAsState(initial = emptyList())
+    val events by remember(familyId) {
+        if (familyId != null) FamilyRepository.observeZoneEvents(familyId) else flowOf(emptyList())
+    }.collectAsState(initial = emptyList())
+
     val cam = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(48.8566, 2.3522), 11f) // Paris par défaut
     }
@@ -70,17 +82,33 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
         childLatLng?.let { cam.position = CameraPosition.fromLatLngZoom(it, 15f) }
     }
 
+    // Centre d'une nouvelle zone à créer (appui long sur la carte, ou bouton) ; null = pas de dialogue.
+    var newZoneCenter by remember { mutableStateOf<LatLng?>(null) }
+
     Column(modifier.screen()) {
-        ScreenTitle("Localisation", "Position en temps réel")
+        ScreenTitle("Localisation & zones", "Position en direct · alertes d'entrée/sortie")
 
         Box(
             Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            GoogleMap(modifier = Modifier.fillMaxSize(), cameraPositionState = cam) {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = cam,
+                onMapLongClick = { newZoneCenter = it },
+            ) {
                 childLatLng?.let {
                     Marker(state = MarkerState(position = it), title = child?.name ?: "Enfant")
+                }
+                zones.forEach { z ->
+                    Circle(
+                        center = LatLng(z.lat, z.lng),
+                        radius = z.radius.toDouble(),
+                        strokeColor = Safe,
+                        strokeWidth = 3f,
+                        fillColor = Safe.copy(alpha = 0.15f),
+                    )
                 }
             }
             if (childLatLng == null) {
@@ -91,20 +119,146 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
                 )
             }
         }
+        Text(
+            "Astuce : appui long sur la carte pour créer une zone à cet endroit.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp)
+        )
 
-        Spacer(Modifier.height(12.dp))
-        val battery = child?.battery ?: -1
-        PgCard {
-            RowItem(
-                Icons.Rounded.Place, Primary,
-                child?.name?.ifBlank { "Enfant" } ?: "Enfant",
-                if (childLatLng != null) "Position partagée" else "Aucune position reçue"
+        Row(
+            Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Zones sûres", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            TextButton(
+                onClick = { newZoneCenter = childLatLng ?: cam.position.target },
+                enabled = familyId != null
             ) {
-                StatusPill(if (battery in 0..100) "$battery%" else "—", if (childLatLng != null) Safe else Warn)
+                Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Ajouter")
+            }
+        }
+
+        when {
+            familyId == null -> ZonesHint("Appaire d'abord un enfant pour définir des zones.")
+            zones.isEmpty() -> ZonesHint("Aucune zone. Appui long sur la carte (ou « Ajouter ») pour en créer une.")
+            else -> zones.forEach { z ->
+                PgCard(padding = 12.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Place, null, tint = Safe, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(z.name, style = MaterialTheme.typography.titleMedium)
+                            Text("Rayon ${z.radius.toInt()} m",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = {
+                            scope.launch { runCatching { FamilyRepository.deleteZone(familyId, z.id) } }
+                        }) {
+                            Icon(Icons.Rounded.Delete, "Supprimer",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(9.dp))
+            }
+        }
+
+        if (events.isNotEmpty()) {
+            SectionLabel("Dernières entrées / sorties")
+            PgCard {
+                events.forEachIndexed { i, ev ->
+                    if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    val zoneName = zones.find { it.id == ev.zoneId }?.name ?: "Zone"
+                    val isEnter = ev.type == "enter"
+                    Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            if (isEnter) Icons.Rounded.Login else Icons.Rounded.Logout,
+                            null, tint = if (isEnter) Safe else Warn, modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "${if (isEnter) "Entrée" else "Sortie"} · $zoneName",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                DateUtils.getRelativeTimeSpanString(ev.atMillis).toString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
     }
+
+    newZoneCenter?.let { center ->
+        ZoneEditorDialog(
+            onDismiss = { newZoneCenter = null },
+            onSave = { name, radius ->
+                if (familyId != null) {
+                    scope.launch {
+                        runCatching {
+                            FamilyRepository.saveZone(
+                                familyId,
+                                Zone(UUID.randomUUID().toString(), name, center.latitude, center.longitude, radius)
+                            )
+                        }
+                    }
+                }
+                newZoneCenter = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun ZonesHint(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
+}
+
+@Composable
+private fun ZoneEditorDialog(onDismiss: () -> Unit, onSave: (String, Float) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var radius by remember { mutableFloatStateOf(150f) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = { onSave(name.ifBlank { "Zone" }, radius) }) { Text("Créer") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+        title = { Text("Nouvelle zone sûre") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Nom (ex. École, Maison)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Rayon : ${radius.toInt()} m", style = MaterialTheme.typography.bodyMedium)
+                Slider(value = radius, onValueChange = { radius = it }, valueRange = 50f..500f, steps = 8)
+                Text(
+                    "Centrée sur le point choisi sur la carte.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    )
 }
 
 @Composable

@@ -38,6 +38,14 @@ data class Zone(
     val radius: Float,
 )
 
+/** Entrée/sortie d'une zone, journalisée par l'enfant. */
+data class ZoneEvent(
+    val type: String = "",     // "enter" | "exit"
+    val zoneId: String = "",
+    val childName: String = "",
+    val atMillis: Long = 0L,
+)
+
 /**
  * Accès Firestore pour relier parent et enfant.
  *
@@ -168,6 +176,68 @@ object FamilyRepository {
                         lng = doc.getDouble("lng"),
                         atMillis = doc.getTimestamp("at")?.toDate()?.time ?: 0L,
                     )
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    // ----------------------------- Zones sûres -----------------------------
+
+    /** Côté parent : crée ou met à jour une zone sûre. */
+    suspend fun saveZone(familyId: String, zone: Zone) {
+        db.collection("families").document(familyId).collection("zones").document(zone.id)
+            .set(
+                mapOf(
+                    "name" to zone.name,
+                    "lat" to zone.lat,
+                    "lng" to zone.lng,
+                    "radius" to zone.radius.toDouble(),
+                )
+            ).await()
+    }
+
+    /** Côté parent : supprime une zone. */
+    suspend fun deleteZone(familyId: String, zoneId: String) {
+        db.collection("families").document(familyId).collection("zones")
+            .document(zoneId).delete().await()
+    }
+
+    /** Côté parent : observe les zones (écran). */
+    fun observeZones(familyId: String): Flow<List<Zone>> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("zones")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                trySend(
+                    snap.documents.mapNotNull { d ->
+                        val lat = d.getDouble("lat") ?: return@mapNotNull null
+                        val lng = d.getDouble("lng") ?: return@mapNotNull null
+                        Zone(
+                            id = d.id,
+                            name = d.getString("name") ?: "Zone",
+                            lat = lat, lng = lng,
+                            radius = (d.getDouble("radius") ?: 150.0).toFloat(),
+                        )
+                    }
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    /** Côté parent : observe les dernières entrées/sorties de zones. */
+    fun observeZoneEvents(familyId: String, max: Long = 20): Flow<List<ZoneEvent>> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("events")
+            .orderBy("at", Query.Direction.DESCENDING).limit(max)
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                trySend(
+                    snap.documents.map { d ->
+                        ZoneEvent(
+                            type = d.getString("type") ?: "",
+                            zoneId = d.getString("zoneId") ?: "",
+                            childName = d.getString("childName") ?: "",
+                            atMillis = d.getTimestamp("at")?.toDate()?.time ?: 0L,
+                        )
+                    }
                 )
             }
         awaitClose { reg.remove() }
