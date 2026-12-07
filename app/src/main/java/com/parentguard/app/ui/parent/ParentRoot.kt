@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Contacts
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -31,7 +30,6 @@ import com.parentguard.app.ui.pin.PinScreen
 private enum class ParentTab(val label: String, val icon: ImageVector) {
     HOME("Accueil", Icons.Rounded.Home),
     MAP("Carte", Icons.Rounded.Place),
-    LISTEN("Écoute", Icons.Rounded.Mic),
     BLOCK("Blocage", Icons.Rounded.Block),
     CONTACTS("Contacts", Icons.Rounded.Contacts),
 }
@@ -100,7 +98,6 @@ fun ParentRoot(prefs: AppPrefs) {
                 onOpenProtection = { showProtection = true }
             )
             ParentTab.MAP -> ParentMapScreen(prefs, m)
-            ParentTab.LISTEN -> ParentListenScreen(m)
             ParentTab.BLOCK -> ParentBlockScreen(prefs, m)
             ParentTab.CONTACTS -> ParentContactsScreen(prefs, m)
         }
@@ -108,9 +105,8 @@ fun ParentRoot(prefs: AppPrefs) {
 }
 
 // Petit pont pour permettre aux cartes "accès rapide" du dashboard d'ouvrir un onglet.
-enum class QuickTarget { MAP, LISTEN, BLOCK }
+enum class QuickTarget { MAP, BLOCK }
 private fun QuickTarget.toTab() = when (this) {
     QuickTarget.MAP -> ParentTab.MAP
-    QuickTarget.LISTEN -> ParentTab.LISTEN
     QuickTarget.BLOCK -> ParentTab.BLOCK
 }

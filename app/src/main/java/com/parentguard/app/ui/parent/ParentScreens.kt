@@ -29,7 +29,6 @@ import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.Contact
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.firebase.Zone
-import com.parentguard.app.listen.ListenForegroundService
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -269,67 +268,6 @@ private fun SafeZoneRow(icon: androidx.compose.ui.graphics.vector.ImageVector, b
         RowItem(icon, bg, name, "Alerte à l'arrivée et au départ") {
             Switch(checked = on, onCheckedChange = { on = it })
         }
-    }
-}
-
-/* ----------------------------- ÉCOUTE ----------------------------- */
-@Composable
-fun ParentListenScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    var listening by remember { mutableStateOf(false) }
-
-    Column(modifier.screen()) {
-        ScreenTitle("Écoute transparente", "Entendre l'environnement de l'enfant")
-
-        PgCard(padding = 18.dp) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(96.dp).background(Cyan.copy(0.15f), RoundedCornerShape(48.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        Modifier.size(64.dp).background(Cyan, RoundedCornerShape(32.dp)),
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Rounded.Mic, null, tint = Color.White, modifier = Modifier.size(30.dp)) }
-                }
-                Spacer(Modifier.height(12.dp))
-                if (listening) StatusPill("● En écoute", Sos) else Text("Micro inactif",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-
-        Button(
-            onClick = {
-                listening = !listening
-                if (listening) ListenForegroundService.start(context)
-                else ListenForegroundService.stop(context)
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = if (listening) Sos else Cyan),
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-        ) { Text(if (listening) "Arrêter l'écoute" else "Démarrer l'écoute") }
-
-        // Avertissement transparence / légalité
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            shape = RoundedCornerShape(13.dp),
-            colors = CardDefaults.cardColors(containerColor = Warn.copy(0.10f)),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Warn.copy(0.3f))
-        ) {
-            Row(Modifier.padding(12.dp)) {
-                Icon(Icons.Rounded.Warning, null, tint = Warn, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(9.dp))
-                Column {
-                    Text("L'enfant est prévenu.", fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        "Une notification et le voyant micro s'affichent sur son téléphone pendant l'écoute. Enregistrer des tiers peut être illégal.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
     }
 }
 

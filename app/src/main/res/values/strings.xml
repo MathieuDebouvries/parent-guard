@@ -12,12 +12,9 @@
     <!-- Notifications -->
     <string name="channel_location_name">Localisation</string>
     <string name="channel_location_desc">Partage de la position en continu</string>
-    <string name="channel_listen_name">Écoute</string>
-    <string name="channel_listen_desc">Micro actif — écoute transparente par le parent</string>
     <string name="channel_sos_name">Alertes SOS</string>
     <string name="channel_sos_desc">Alertes d\'urgence envoyées par l\'enfant</string>
 
     <string name="notif_location">ParentGuard partage la position</string>
-    <string name="notif_listen">🎙️ Ton parent écoute en ce moment</string>
     <string name="notif_sos">🚨 Alerte SOS de %1$s</string>
 </resources>

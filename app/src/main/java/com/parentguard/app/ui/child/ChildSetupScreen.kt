@@ -37,7 +37,6 @@ import com.parentguard.app.ui.theme.*
 private const val NOTIF = "notif"
 private const val LOC_FG = "loc_fg"
 private const val LOC_BG = "loc_bg"
-private const val MIC = "mic"
 private const val CONTACTS = "contacts"
 private const val ALARMS = "alarms"
 private const val OVERLAY = "overlay"
@@ -55,7 +54,6 @@ private val ITEMS = listOf(
     PermItem(NOTIF, Icons.Rounded.Notifications, Primary, "Notifications", "Alertes et rappels de pause"),
     PermItem(LOC_FG, Icons.Rounded.Place, Primary, "Localisation", "Partager la position avec les parents"),
     PermItem(LOC_BG, Icons.Rounded.MyLocation, Cyan, "Localisation en continu", "« Toujours autoriser » pour le suivi en arrière-plan"),
-    PermItem(MIC, Icons.Rounded.Mic, Cyan, "Microphone", "Écoute transparente (voyant visible)"),
     PermItem(CONTACTS, Icons.Rounded.Contacts, Safe, "Contacts", "Repérer les numéros inconnus"),
     PermItem(ALARMS, Icons.Rounded.Alarm, Warn, "Alarmes exactes", "Déclencher les pauses à l'heure pile"),
     PermItem(OVERLAY, Icons.Rounded.Layers, Warn, "Affichage par-dessus les apps", "Montrer l'écran de pause"),
@@ -94,7 +92,6 @@ fun ChildSetupScreen(onDone: () -> Unit) {
         NOTIF -> Perms.notifications(context)
         LOC_FG -> Perms.locationForeground(context)
         LOC_BG -> Perms.locationBackground(context)
-        MIC -> Perms.microphone(context)
         CONTACTS -> Perms.contacts(context)
         ALARMS -> Perms.exactAlarms(context)
         OVERLAY -> Perms.overlay(context)
@@ -113,7 +110,6 @@ fun ChildSetupScreen(onDone: () -> Unit) {
             )
             LOC_BG -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
                 bgLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-            MIC -> runtimeLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
             CONTACTS -> runtimeLauncher.launch(arrayOf(Manifest.permission.READ_CONTACTS))
             ALARMS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                 settingsLauncher.launch(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkgUri()))

@@ -11,11 +11,7 @@
     <!-- ============ Services en avant-plan ============ -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <!-- ============ Écoute transparente ============ -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- ============ Répertoire ============ -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -73,12 +69,6 @@
             android:name=".location.LocationForegroundService"
             android:exported="false"
             android:foregroundServiceType="location" />
-
-        <!-- ============ Service d'écoute transparente (avant-plan + micro) ============ -->
-        <service
-            android:name=".listen.ListenForegroundService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
 
         <!-- ============ Device Admin : empêche la désinstallation ============ -->
         <receiver
