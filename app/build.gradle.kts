@@ -1,9 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.gms.google-services")
 }
+
+// Clé API Google Maps, lue depuis local.properties (non versionné).
+val mapsApiKey: String = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}.getProperty("MAPS_API_KEY", "")
 
 android {
     namespace = "com.parentguard.app"
@@ -17,6 +25,9 @@ android {
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Injectée dans le manifeste ; vide tant que la clé n'est pas dans local.properties.
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
@@ -65,6 +76,10 @@ dependencies {
 
     // Location (GPS)
     implementation("com.google.android.gms:play-services-location:21.3.0")
+
+    // Carte (Maps SDK + intégration Jetpack Compose)
+    implementation("com.google.android.gms:play-services-maps:19.0.0")
+    implementation("com.google.maps.android:maps-compose:6.1.2")
 
     // Preferences (DataStore)
     implementation("androidx.datastore:datastore-preferences:1.1.1")

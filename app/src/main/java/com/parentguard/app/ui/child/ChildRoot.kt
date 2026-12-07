@@ -91,16 +91,25 @@ fun ChildRoot(prefs: AppPrefs) {
                     )
                 }
                 AnimatedVisibility(fired) {
-                    Surface(
-                        color = Sos.copy(0.16f), shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.padding(top = 4.dp)
-                    ) {
-                        Text(
-                            "🚨 Alerte envoyée avec ta position. Reste où tu es.",
-                            color = Color.White, textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(12.dp),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Surface(
+                            color = Sos.copy(0.16f), shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Text(
+                                "🚨 Alerte envoyée avec ta position. Reste où tu es.",
+                                color = Color.White, textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = {
+                                SosManager.stopAlarm(context)
+                                fired = false
+                            }
+                        ) { Text("Arrêter l'alarme") }
                     }
                 }
             }

@@ -6,6 +6,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
+import com.parentguard.app.schedule.BlockRule
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -36,6 +38,20 @@ data class Zone(
     val lat: Double,
     val lng: Double,
     val radius: Float,
+)
+
+/** Un contact du répertoire de l'enfant. */
+data class Contact(
+    val name: String = "",
+    val phone: String = "",
+)
+
+/** Entrée/sortie d'une zone, journalisée par l'enfant. */
+data class ZoneEvent(
+    val type: String = "",     // "enter" | "exit"
+    val zoneId: String = "",
+    val childName: String = "",
+    val atMillis: Long = 0L,
 )
 
 /**
@@ -168,6 +184,153 @@ object FamilyRepository {
                         lng = doc.getDouble("lng"),
                         atMillis = doc.getTimestamp("at")?.toDate()?.time ?: 0L,
                     )
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    // ----------------------------- Push SOS (FCM) -----------------------------
+
+    /**
+     * Côté parent : enregistre le token FCM de cet appareil sous
+     * families/{familyId}/parents/{uid}, pour que la Cloud Function puisse lui
+     * envoyer un push lors d'un SOS (même app fermée).
+     */
+    suspend fun saveParentToken(familyId: String, token: String) {
+        val me = ensureSignedIn()
+        db.collection("families").document(familyId).collection("parents").document(me)
+            .set(
+                mapOf(
+                    "fcmToken" to token,
+                    "platform" to "android",
+                    "updatedAt" to FieldValue.serverTimestamp()
+                ),
+                SetOptions.merge()
+            ).await()
+    }
+
+    /** Côté parent : récupère le token FCM courant puis l'enregistre. */
+    suspend fun registerParentToken(familyId: String) {
+        val token = FirebaseMessaging.getInstance().token.await()
+        saveParentToken(familyId, token)
+    }
+
+    // ----------------------------- Règles de blocage -----------------------------
+
+    /** Côté parent : crée ou met à jour une règle de blocage. */
+    suspend fun saveBlockRule(familyId: String, rule: BlockRule) {
+        db.collection("families").document(familyId).collection("blockRules")
+            .document(rule.id).set(rule.toMap()).await()
+    }
+
+    /** Côté parent : supprime une règle. */
+    suspend fun deleteBlockRule(familyId: String, ruleId: String) {
+        db.collection("families").document(familyId).collection("blockRules")
+            .document(ruleId).delete().await()
+    }
+
+    /** Côté enfant : récupère toutes les règles (lecture ponctuelle). */
+    suspend fun getBlockRules(familyId: String): List<BlockRule> {
+        val snap = db.collection("families").document(familyId)
+            .collection("blockRules").get().await()
+        return snap.documents.mapNotNull { d -> BlockRule.fromMap(d.id, d.data ?: emptyMap()) }
+    }
+
+    /** Observe les règles en temps réel (écran parent). */
+    fun listenBlockRules(familyId: String, onChange: (List<BlockRule>) -> Unit): ListenerRegistration =
+        db.collection("families").document(familyId).collection("blockRules")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) return@addSnapshotListener
+                onChange(snap.documents.mapNotNull { d -> BlockRule.fromMap(d.id, d.data ?: emptyMap()) })
+            }
+
+    // ----------------------------- Répertoire (contacts) -----------------------------
+
+    /** Côté enfant : envoie le répertoire (lecture seule par le parent). */
+    fun saveChildContacts(familyId: String, contacts: List<Contact>) {
+        db.collection("families").document(familyId).collection("childData").document("contacts")
+            .set(
+                mapOf(
+                    "items" to contacts.map { mapOf("name" to it.name, "phone" to it.phone) },
+                    "count" to contacts.size,
+                    "updatedAt" to FieldValue.serverTimestamp(),
+                )
+            )
+    }
+
+    /** Côté parent : observe le répertoire de l'enfant. */
+    fun observeContacts(familyId: String): Flow<List<Contact>> = callbackFlow {
+        val reg = db.collection("families").document(familyId)
+            .collection("childData").document("contacts")
+            .addSnapshotListener { snap, err ->
+                if (err != null) { trySend(emptyList()); return@addSnapshotListener }
+                @Suppress("UNCHECKED_CAST")
+                val items = snap?.get("items") as? List<Map<String, Any?>>
+                val list = items?.map {
+                    Contact(it["name"] as? String ?: "", it["phone"] as? String ?: "")
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { reg.remove() }
+    }
+
+    // ----------------------------- Zones sûres -----------------------------
+
+    /** Côté parent : crée ou met à jour une zone sûre. */
+    suspend fun saveZone(familyId: String, zone: Zone) {
+        db.collection("families").document(familyId).collection("zones").document(zone.id)
+            .set(
+                mapOf(
+                    "name" to zone.name,
+                    "lat" to zone.lat,
+                    "lng" to zone.lng,
+                    "radius" to zone.radius.toDouble(),
+                )
+            ).await()
+    }
+
+    /** Côté parent : supprime une zone. */
+    suspend fun deleteZone(familyId: String, zoneId: String) {
+        db.collection("families").document(familyId).collection("zones")
+            .document(zoneId).delete().await()
+    }
+
+    /** Côté parent : observe les zones (écran). */
+    fun observeZones(familyId: String): Flow<List<Zone>> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("zones")
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                trySend(
+                    snap.documents.mapNotNull { d ->
+                        val lat = d.getDouble("lat") ?: return@mapNotNull null
+                        val lng = d.getDouble("lng") ?: return@mapNotNull null
+                        Zone(
+                            id = d.id,
+                            name = d.getString("name") ?: "Zone",
+                            lat = lat, lng = lng,
+                            radius = (d.getDouble("radius") ?: 150.0).toFloat(),
+                        )
+                    }
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    /** Côté parent : observe les dernières entrées/sorties de zones. */
+    fun observeZoneEvents(familyId: String, max: Long = 20): Flow<List<ZoneEvent>> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("events")
+            .orderBy("at", Query.Direction.DESCENDING).limit(max)
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                trySend(
+                    snap.documents.map { d ->
+                        ZoneEvent(
+                            type = d.getString("type") ?: "",
+                            zoneId = d.getString("zoneId") ?: "",
+                            childName = d.getString("childName") ?: "",
+                            atMillis = d.getTimestamp("at")?.toDate()?.time ?: 0L,
+                        )
+                    }
                 )
             }
         awaitClose { reg.remove() }

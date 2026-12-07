@@ -1,5 +1,10 @@
 package com.parentguard.app.ui.parent
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -9,13 +14,17 @@ import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import com.parentguard.app.data.AppPrefs
+import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.ui.pin.PinMode
 import com.parentguard.app.ui.pin.PinScreen
 
@@ -29,6 +38,29 @@ private enum class ParentTab(val label: String, val icon: ImageVector) {
 
 @Composable
 fun ParentRoot(prefs: AppPrefs) {
+    val context = LocalContext.current
+
+    // Demande l'autorisation de notifications (Android 13+) au premier lancement,
+    // pour que les alertes SOS push s'affichent sans réglage manuel.
+    val notifPermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* le token FCM est enregistré indépendamment ; rien à faire du résultat ici */ }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    // Enregistre le token FCM de ce parent pour recevoir les push SOS, même app fermée.
+    LaunchedEffect(Unit) {
+        prefs.familyId?.let { fid ->
+            runCatching { FamilyRepository.registerParentToken(fid) }
+        }
+    }
+
     var tab by remember { mutableStateOf(ParentTab.HOME) }
     var showProtection by remember { mutableStateOf(false) }
     var protectionUnlocked by remember { mutableStateOf(false) }
@@ -67,10 +99,10 @@ fun ParentRoot(prefs: AppPrefs) {
                 onOpenTab = { tab = it.toTab() },
                 onOpenProtection = { showProtection = true }
             )
-            ParentTab.MAP -> ParentMapScreen(m)
+            ParentTab.MAP -> ParentMapScreen(prefs, m)
             ParentTab.LISTEN -> ParentListenScreen(m)
             ParentTab.BLOCK -> ParentBlockScreen(prefs, m)
-            ParentTab.CONTACTS -> ParentContactsScreen(m)
+            ParentTab.CONTACTS -> ParentContactsScreen(prefs, m)
         }
     }
 }

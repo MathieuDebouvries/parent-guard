@@ -43,6 +43,11 @@
         android:theme="@style/Theme.ParentGuard"
         tools:targetApi="34">
 
+        <!-- Clé API Google Maps (injectée depuis local.properties au moment du build) -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -108,6 +113,15 @@
         <receiver
             android:name=".geofence.GeofenceBroadcastReceiver"
             android:exported="false" />
+
+        <!-- ============ Push Firebase Cloud Messaging (alertes SOS app fermée) ============ -->
+        <service
+            android:name=".fcm.ParentGuardMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
 
     </application>
 </manifest>
