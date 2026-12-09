@@ -27,7 +27,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.parentguard.app"
+        applicationId = "com.parentguard.family"
         minSdk = 26          // Android 8.0 — needed for notification channels, foreground services
         targetSdk = 34       // Android 14
         versionCode = 1
