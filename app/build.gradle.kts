@@ -29,9 +29,9 @@ android {
     defaultConfig {
         applicationId = "com.parentguard.family"
         minSdk = 26          // Android 8.0 — needed for notification channels, foreground services
-        targetSdk = 34       // Android 14
-        versionCode = 1
-        versionName = "0.1.0"
+        targetSdk = 36       // Android 16 — exigence Google Play (min. API 36)
+        versionCode = 2
+        versionName = "0.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
