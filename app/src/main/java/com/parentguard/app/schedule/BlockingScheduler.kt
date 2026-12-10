@@ -38,7 +38,7 @@ class BlockingScheduler(private val context: Context) {
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }
 
-        // setAlarmClock survit au Doze ; nécessite SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM.
+        // setAlarmClock survit au Doze ; nécessite SCHEDULE_EXACT_ALARM (accordé au runtime).
         am.setAlarmClock(AlarmManager.AlarmClockInfo(next.timeInMillis, pendingIntent(requestCode, ruleId, lock)), pendingIntent(requestCode, ruleId, lock))
     }
 
