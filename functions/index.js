@@ -1,6 +1,6 @@
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 
 initializeApp();
@@ -76,5 +76,113 @@ exports.onSosCreated = onDocumentCreated(
       }
     });
     await Promise.all(cleanups);
+  }
+);
+
+/**
+ * Écoute ambiante : à chaque demande écrite par le parent dans
+ * `families/{familyId}/micRequests/{requestId}`, envoie un push FCM **haute
+ * priorité** et **silencieux** (data-only) au téléphone de l'enfant, pour que
+ * celui-ci enregistre un court extrait sonore (service `MicRecordingService`).
+ *
+ * La haute priorité est indispensable : sans elle, Android (14+) bloque le
+ * démarrage d'un service micro en avant-plan quand l'app enfant est en tâche de fond.
+ *
+ * Le token FCM de l'enfant est stocké par l'app sur son document
+ * `families/{familyId}/children/{childId}` (champ `fcmToken`).
+ *
+ * NB : le contrôle « abonnement actif + quota mensuel » sera ajouté ici à l'étape 5.
+ */
+exports.onMicRequestCreated = onDocumentCreated(
+  "families/{familyId}/micRequests/{requestId}",
+  async (event) => {
+    const snap = event.data;
+    if (!snap) return;
+
+    const req = snap.data() || {};
+    const familyId = event.params.familyId;
+    const requestId = event.params.requestId;
+
+    // On ne traite que les demandes nouvelles (en attente).
+    if (req.status && req.status !== "pending") return;
+
+    const durationSec = Number.isFinite(req.durationSec) ? req.durationSec : 30;
+
+    const db = getFirestore();
+
+    // Verrou abonnement (vérif « simple ») : l'écoute ambiante est réservée au Premium.
+    // La formule est publiée par l'app sur le document de la famille (champ `tier`).
+    const familyDoc = await db.collection("families").doc(familyId).get();
+    const tier = familyDoc.get("tier") || "FREE";
+    if (tier !== "PREMIUM") {
+      console.log(`micRequest ${familyId}/${requestId} : refusé, formule ${tier} (Premium requis).`);
+      await snap.ref.set(
+        { status: "failed", error: "not_premium", failedAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+      return;
+    }
+
+    // Retrouve l'enfant ciblé : childId indiqué dans la demande, sinon le premier enfant.
+    let childDoc = null;
+    if (req.childId) {
+      const d = await db
+        .collection("families").doc(familyId)
+        .collection("children").doc(req.childId).get();
+      if (d.exists) childDoc = d;
+    }
+    if (!childDoc) {
+      const children = await db
+        .collection("families").doc(familyId)
+        .collection("children").limit(1).get();
+      childDoc = children.docs[0] || null;
+    }
+
+    const token = childDoc && childDoc.get("fcmToken");
+    if (!token) {
+      console.log(`micRequest ${familyId}/${requestId} : aucun token enfant.`);
+      await snap.ref.set(
+        { status: "failed", error: "no_child_token", failedAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+      return;
+    }
+
+    const message = {
+      token,
+      data: {
+        type: "mic_request",
+        requestId: String(requestId),
+        durationSec: String(durationSec),
+      },
+      android: {
+        priority: "high",
+      },
+    };
+
+    try {
+      await getMessaging().send(message);
+      console.log(`micRequest ${familyId}/${requestId} : push envoyé à l'enfant.`);
+      await snap.ref.set(
+        { status: "sent", sentAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+    } catch (e) {
+      const code = e && e.code;
+      console.error(`micRequest ${familyId}/${requestId} : échec push`, code || e);
+
+      // Token enfant devenu invalide : on le nettoie pour éviter d'autres échecs.
+      if (
+        code === "messaging/invalid-registration-token" ||
+        code === "messaging/registration-token-not-registered"
+      ) {
+        await childDoc.ref.set({ fcmToken: FieldValue.delete() }, { merge: true });
+      }
+
+      await snap.ref.set(
+        { status: "failed", error: "push_failed", failedAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+    }
   }
 );

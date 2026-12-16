@@ -1,5 +1,6 @@
 package com.parentguard.app.firebase
 
+import android.net.Uri
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -7,11 +8,13 @@ import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.google.firebase.storage.FirebaseStorage
 import com.parentguard.app.schedule.BlockRule
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import java.io.File
 import kotlin.random.Random
 
 /** État de position d'un enfant, tel que lu par le parent. */
@@ -44,6 +47,16 @@ data class Zone(
 data class Contact(
     val name: String = "",
     val phone: String = "",
+)
+
+/** Une demande d'écoute ambiante et son clip, tels que suivis par le parent. */
+data class MicClip(
+    val id: String = "",
+    val status: String = "",      // pending | sent | ready | failed
+    val url: String? = null,
+    val durationSec: Int = 0,
+    val createdAtMillis: Long = 0L,
+    val error: String? = null,
 )
 
 /** Entrée/sortie d'une zone, journalisée par l'enfant. */
@@ -213,6 +226,134 @@ object FamilyRepository {
     suspend fun registerParentToken(familyId: String) {
         val token = FirebaseMessaging.getInstance().token.await()
         saveParentToken(familyId, token)
+    }
+
+    /**
+     * Côté enfant : enregistre son token FCM sur son propre document
+     * `families/{familyId}/children/{childId}`, pour que la Cloud Function
+     * puisse lui pousser une demande d'écoute ambiante (même app fermée).
+     */
+    suspend fun saveChildToken(familyId: String, childId: String, token: String) {
+        db.collection("families").document(familyId).collection("children").document(childId)
+            .set(
+                mapOf(
+                    "fcmToken" to token,
+                    "tokenUpdatedAt" to FieldValue.serverTimestamp(),
+                ),
+                SetOptions.merge()
+            ).await()
+    }
+
+    /** Côté enfant : récupère le token FCM courant puis l'enregistre. */
+    suspend fun registerChildToken(familyId: String, childId: String) {
+        val token = FirebaseMessaging.getInstance().token.await()
+        saveChildToken(familyId, childId, token)
+    }
+
+    // ----------------------------- Abonnement (entitlement) -----------------------------
+
+    /**
+     * Côté parent : publie la formule active ("FREE" | "BASIC" | "PREMIUM") sur le document
+     * de la famille, pour que la Cloud Function puisse autoriser les fonctions payantes
+     * (vérification « simple », à durcir plus tard côté serveur).
+     */
+    suspend fun saveEntitlement(familyId: String, tier: String) {
+        val me = ensureSignedIn()
+        db.collection("families").document(familyId)
+            .set(
+                mapOf(
+                    "tier" to tier,
+                    "tierBy" to me,
+                    "tierUpdatedAt" to FieldValue.serverTimestamp(),
+                ),
+                SetOptions.merge()
+            ).await()
+    }
+
+    // ----------------------------- Écoute ambiante (clips micro) -----------------------------
+
+    /**
+     * Côté enfant : met en ligne le clip audio enregistré puis marque la requête « prête ».
+     *
+     * Le fichier est stocké dans Firebase Storage sous
+     * `families/{familyId}/clips/{requestId}.m4a`, et le document
+     * `families/{familyId}/micRequests/{requestId}` est mis à jour avec l'URL de lecture.
+     */
+    suspend fun uploadMicClipAndMarkReady(
+        familyId: String, childId: String, requestId: String, file: File, durationSec: Int,
+    ) {
+        ensureSignedIn()
+        val ref = FirebaseStorage.getInstance().reference
+            .child("families/$familyId/clips/$requestId.m4a")
+        ref.putFile(Uri.fromFile(file)).await()
+        val url = ref.downloadUrl.await().toString()
+
+        db.collection("families").document(familyId).collection("micRequests").document(requestId)
+            .set(
+                mapOf(
+                    "status" to "ready",
+                    "url" to url,
+                    "childId" to childId,
+                    "durationSec" to durationSec,
+                    "readyAt" to FieldValue.serverTimestamp(),
+                ),
+                SetOptions.merge()
+            ).await()
+    }
+
+    /**
+     * Côté parent : crée une demande d'écoute ambiante (statut « pending »).
+     * La Cloud Function `onMicRequestCreated` prend le relais et pousse la demande à l'enfant.
+     * Retourne l'identifiant de la demande.
+     */
+    suspend fun requestMic(familyId: String, childId: String?, durationSec: Int): String {
+        val me = ensureSignedIn()
+        val doc = db.collection("families").document(familyId).collection("micRequests").document()
+        doc.set(
+            mapOf(
+                "status" to "pending",
+                "durationSec" to durationSec,
+                "childId" to childId,
+                "requestedBy" to me,
+                "createdAt" to FieldValue.serverTimestamp(),
+            )
+        ).await()
+        return doc.id
+    }
+
+    /** Côté parent : observe les demandes d'écoute récentes et leurs clips. */
+    fun observeMicRequests(familyId: String, max: Long = 20): Flow<List<MicClip>> = callbackFlow {
+        val reg = db.collection("families").document(familyId).collection("micRequests")
+            .orderBy("createdAt", Query.Direction.DESCENDING).limit(max)
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null) { trySend(emptyList()); return@addSnapshotListener }
+                trySend(
+                    snap.documents.map { d ->
+                        MicClip(
+                            id = d.id,
+                            status = d.getString("status") ?: "",
+                            url = d.getString("url"),
+                            durationSec = (d.getLong("durationSec") ?: 0L).toInt(),
+                            createdAtMillis = d.getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+                            error = d.getString("error"),
+                        )
+                    }
+                )
+            }
+        awaitClose { reg.remove() }
+    }
+
+    /** Côté enfant : signale qu'une requête d'écoute a échoué (micro refusé, upload KO…). */
+    suspend fun markMicRequestFailed(familyId: String, requestId: String, reason: String) {
+        db.collection("families").document(familyId).collection("micRequests").document(requestId)
+            .set(
+                mapOf(
+                    "status" to "failed",
+                    "error" to reason,
+                    "failedAt" to FieldValue.serverTimestamp(),
+                ),
+                SetOptions.merge()
+            ).await()
     }
 
     // ----------------------------- Règles de blocage -----------------------------

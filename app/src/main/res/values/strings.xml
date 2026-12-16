@@ -14,7 +14,11 @@
     <string name="channel_location_desc">Partage de la position en continu</string>
     <string name="channel_sos_name">Alertes SOS</string>
     <string name="channel_sos_desc">Alertes d\'urgence envoyées par l\'enfant</string>
+    <string name="channel_mic_name">Écoute ambiante</string>
+    <string name="channel_mic_desc">Signale quand le micro est activé à distance par le parent</string>
 
     <string name="notif_location">ParentGuard partage la position</string>
     <string name="notif_sos">🚨 Alerte SOS de %1$s</string>
+    <string name="notif_mic_title">🎙️ Micro activé par le parent</string>
+    <string name="notif_mic_text">ParentGuard enregistre un court extrait sonore.</string>
 </resources>

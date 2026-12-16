@@ -13,6 +13,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- ============ Écoute ambiante (micro à distance, déclenchée par le parent) ============ -->
+    <!-- RECORD_AUDIO : enregistrement d'un court extrait, toujours avec notification visible. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
     <!-- ============ Répertoire ============ -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
@@ -71,6 +76,13 @@
             android:name=".location.LocationForegroundService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- ============ Service d'écoute ambiante (micro, avant-plan) ============ -->
+        <!-- Notification visible permanente pendant l'enregistrement (conformité Play). -->
+        <service
+            android:name=".child.MicRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- ============ Device Admin : empêche la désinstallation ============ -->
         <receiver

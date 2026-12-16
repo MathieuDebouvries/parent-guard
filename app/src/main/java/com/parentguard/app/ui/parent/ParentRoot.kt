@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Contacts
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ private enum class ParentTab(val label: String, val icon: ImageVector) {
     HOME("Accueil", Icons.Rounded.Home),
     MAP("Carte", Icons.Rounded.Place),
     BLOCK("Blocage", Icons.Rounded.Block),
+    LISTEN("Écoute", Icons.Rounded.Mic),
     CONTACTS("Contacts", Icons.Rounded.Contacts),
 }
 
@@ -62,6 +64,13 @@ fun ParentRoot(prefs: AppPrefs) {
     var tab by remember { mutableStateOf(ParentTab.HOME) }
     var showProtection by remember { mutableStateOf(false) }
     var protectionUnlocked by remember { mutableStateOf(false) }
+    var showSubscription by remember { mutableStateOf(false) }
+
+    // Écran Abonnement (paywall).
+    if (showSubscription) {
+        SubscriptionScreen(prefs, onBack = { showSubscription = false })
+        return
+    }
 
     // Écran Protection : re-saisie du code parent avant d'y accéder.
     if (showProtection) {
@@ -95,10 +104,12 @@ fun ParentRoot(prefs: AppPrefs) {
             ParentTab.HOME -> ParentDashboardScreen(
                 prefs, m,
                 onOpenTab = { tab = it.toTab() },
-                onOpenProtection = { showProtection = true }
+                onOpenProtection = { showProtection = true },
+                onOpenSubscription = { showSubscription = true }
             )
-            ParentTab.MAP -> ParentMapScreen(prefs, m)
-            ParentTab.BLOCK -> ParentBlockScreen(prefs, m)
+            ParentTab.MAP -> ParentMapScreen(prefs, m, onOpenSubscription = { showSubscription = true })
+            ParentTab.BLOCK -> ParentBlockScreen(prefs, m, onOpenSubscription = { showSubscription = true })
+            ParentTab.LISTEN -> ParentListenScreen(prefs, m, onOpenSubscription = { showSubscription = true })
             ParentTab.CONTACTS -> ParentContactsScreen(prefs, m)
         }
     }

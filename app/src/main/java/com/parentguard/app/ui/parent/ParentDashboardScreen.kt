@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,8 +36,10 @@ fun ParentDashboardScreen(
     modifier: Modifier = Modifier,
     onOpenTab: (QuickTarget) -> Unit,
     onOpenProtection: () -> Unit,
+    onOpenSubscription: () -> Unit = {},
 ) {
     val name = prefs.childName
+    val tier by com.parentguard.app.billing.BillingManager.tier.collectAsStateWithLifecycle()
 
     // Données live de l'enfant via Firestore.
     val childState by remember(prefs.familyId) {
@@ -135,6 +138,14 @@ fun ParentDashboardScreen(
         Spacer(Modifier.height(10.dp))
         QuickCard(Icons.Rounded.Block, Warn, "Blocage & horaires", "Pause prévue à 21:00",
             pill = "3 règles" to Warn) { onOpenTab(QuickTarget.BLOCK) }
+
+        SectionLabel("Abonnement")
+        QuickCard(
+            Icons.Rounded.Star, Warn,
+            if (tier == com.parentguard.app.billing.Tier.FREE) "Passer à Premium" else "Abonnement ${tier.labelFr}",
+            if (tier == com.parentguard.app.billing.Tier.FREE) "Zones, blocage, écoute micro…" else "Gérer ta formule",
+            pill = tier.labelFr to if (tier == com.parentguard.app.billing.Tier.FREE) Warn else Safe
+        ) { onOpenSubscription() }
 
         SectionLabel("Dernières alertes")
         PgCard {

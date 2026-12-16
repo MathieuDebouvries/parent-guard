@@ -7,6 +7,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -25,9 +28,13 @@ import android.text.format.DateUtils
 import com.google.maps.android.compose.Circle
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import android.media.MediaPlayer
+import com.parentguard.app.billing.BillingManager
+import com.parentguard.app.billing.Tier
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.Contact
 import com.parentguard.app.firebase.FamilyRepository
+import com.parentguard.app.firebase.MicClip
 import com.parentguard.app.firebase.Zone
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -43,6 +50,41 @@ private fun Modifier.screen(): Modifier = this
     .verticalScroll(rememberScrollState())
     .padding(horizontal = 16.dp)
 
+/**
+ * Affiche [content] si la formule active est au moins [required], sinon une carte
+ * « verrou » invitant à passer à la formule requise.
+ */
+@Composable
+fun TierGate(
+    required: Tier,
+    featureName: String,
+    onUpgrade: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val tier by BillingManager.tier.collectAsState()
+    if (tier.atLeast(required)) {
+        content()
+        return
+    }
+    PgCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Lock, null, tint = Warn, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Réservé à la formule ${required.labelFr}",
+                    style = MaterialTheme.typography.titleMedium)
+                Text("$featureName est inclus dans ${required.labelFr}.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onUpgrade, modifier = Modifier.fillMaxWidth()) {
+            Text("Passer à ${required.labelFr}")
+        }
+    }
+}
+
 @Composable
 private fun ScreenTitle(title: String, subtitle: String) {
     Spacer(Modifier.height(8.dp))
@@ -54,9 +96,14 @@ private fun ScreenTitle(title: String, subtitle: String) {
 
 /* ----------------------------- CARTE ----------------------------- */
 @Composable
-fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
+fun ParentMapScreen(
+    prefs: AppPrefs,
+    modifier: Modifier = Modifier,
+    onOpenSubscription: () -> Unit = {},
+) {
     val scope = rememberCoroutineScope()
     val familyId = prefs.familyId
+    val tier by BillingManager.tier.collectAsState()
 
     val childFlow = remember(familyId) {
         if (familyId != null) FamilyRepository.observeChild(familyId) else flowOf(null)
@@ -96,7 +143,7 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cam,
-                onMapLongClick = { newZoneCenter = it },
+                onMapLongClick = { if (tier.canUseZones) newZoneCenter = it },
             ) {
                 childLatLng?.let {
                     Marker(state = MarkerState(position = it), title = child?.name ?: "Enfant")
@@ -126,6 +173,8 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(top = 6.dp)
         )
 
+      TierGate(Tier.BASIC, "Les zones de sécurité", onOpenSubscription) {
+       Column {
         Row(
             Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -166,6 +215,8 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(9.dp))
             }
         }
+       }
+      }
 
         if (events.isNotEmpty()) {
             SectionLabel("Dernières entrées / sorties")
@@ -176,7 +227,7 @@ fun ParentMapScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
                     val isEnter = ev.type == "enter"
                     Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            if (isEnter) Icons.Rounded.Login else Icons.Rounded.Logout,
+                            if (isEnter) Icons.AutoMirrored.Rounded.Login else Icons.AutoMirrored.Rounded.Logout,
                             null, tint = if (isEnter) Safe else Warn, modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(10.dp))
@@ -273,7 +324,11 @@ private fun SafeZoneRow(icon: androidx.compose.ui.graphics.vector.ImageVector, b
 
 /* ----------------------------- BLOCAGE ----------------------------- */
 @Composable
-fun ParentBlockScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
+fun ParentBlockScreen(
+    prefs: AppPrefs,
+    modifier: Modifier = Modifier,
+    onOpenSubscription: () -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val familyId = prefs.familyId
@@ -298,6 +353,8 @@ fun ParentBlockScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
     Column(modifier.screen()) {
         ScreenTitle("Blocage & horaires", "Pauses programmées, sans action manuelle")
 
+      TierGate(Tier.BASIC, "Le blocage et les horaires", onOpenSubscription) {
+       Column {
         PgCard {
             RowItem(Icons.Rounded.Lock, Sos, "Bloquer maintenant", "Verrouille le téléphone de l'enfant") {
                 Switch(checked = blockNow, onCheckedChange = {
@@ -349,6 +406,8 @@ fun ParentBlockScreen(prefs: AppPrefs, modifier: Modifier = Modifier) {
                 StatusPill("Actif", Safe)
             }
         }
+       }
+      }
         Spacer(Modifier.height(16.dp))
     }
 
@@ -554,4 +613,141 @@ private fun ContactsHint(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(vertical = 8.dp)
     )
+}
+
+/* ----------------------------- ÉCOUTE AMBIANTE ----------------------------- */
+@Composable
+fun ParentListenScreen(
+    prefs: AppPrefs,
+    modifier: Modifier = Modifier,
+    onOpenSubscription: () -> Unit = {},
+) {
+    val scope = rememberCoroutineScope()
+    val familyId = prefs.familyId
+
+    val clips by remember(familyId) {
+        if (familyId != null) FamilyRepository.observeMicRequests(familyId) else flowOf(emptyList())
+    }.collectAsState(initial = emptyList())
+
+    // Durée sélectionnée pour la prochaine écoute (en secondes).
+    var durationSec by remember { mutableIntStateOf(30) }
+    var requesting by remember { mutableStateOf(false) }
+
+    // Lecteur audio partagé, libéré quand on quitte l'écran.
+    val player = remember { MediaPlayer() }
+    var playingId by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(Unit) {
+        onDispose { runCatching { player.release() } }
+    }
+
+    fun play(clip: MicClip) {
+        val url = clip.url ?: return
+        runCatching {
+            player.reset()
+            player.setDataSource(url)
+            player.setOnCompletionListener { playingId = null }
+            player.setOnPreparedListener { it.start(); playingId = clip.id }
+            player.prepareAsync()
+        }
+    }
+
+    Column(modifier.screen()) {
+        ScreenTitle("Écoute ambiante", "Écoute un court extrait de l'environnement de l'enfant")
+
+      TierGate(Tier.PREMIUM, "L'écoute ambiante", onOpenSubscription) {
+       Column {
+        PgCard {
+            Column {
+                Text("Nouvelle écoute", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "L'enfant verra une notification « Micro activé » pendant l'enregistrement.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Durée", style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(15, 30, 60).forEach { sec ->
+                        FilterChip(
+                            selected = durationSec == sec,
+                            onClick = { durationSec = sec },
+                            label = { Text("${sec}s") }
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Button(
+                    onClick = {
+                        if (familyId == null || requesting) return@Button
+                        requesting = true
+                        scope.launch {
+                            runCatching { FamilyRepository.requestMic(familyId, prefs.childId, durationSec) }
+                            requesting = false
+                        }
+                    },
+                    enabled = familyId != null && !requesting,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Mic, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(if (requesting) "Demande en cours…" else "Écouter maintenant")
+                }
+            }
+        }
+
+        SectionLabel("Extraits")
+        when {
+            familyId == null -> HintText("Appaire d'abord un enfant pour utiliser l'écoute.")
+            clips.isEmpty() -> HintText("Aucun extrait. Touche « Écouter maintenant » pour en demander un.")
+            else -> clips.forEach { clip ->
+                MicClipCard(
+                    clip = clip,
+                    isPlaying = playingId == clip.id,
+                    onPlay = { play(clip) },
+                )
+                Spacer(Modifier.height(9.dp))
+            }
+        }
+       }
+      }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun MicClipCard(clip: MicClip, isPlaying: Boolean, onPlay: () -> Unit) {
+    PgCard(padding = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Extrait de ${clip.durationSec}s",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                val sub = when (clip.status) {
+                    "ready" -> DateUtils.getRelativeTimeSpanString(clip.createdAtMillis).toString()
+                    "pending", "sent" -> "Enregistrement en cours…"
+                    "failed" -> "Échec" + (clip.error?.let { " · $it" } ?: "")
+                    else -> clip.status
+                }
+                Text(
+                    sub,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            when (clip.status) {
+                "ready" -> IconButton(onClick = onPlay) {
+                    Icon(
+                        if (isPlaying) Icons.AutoMirrored.Rounded.VolumeUp else Icons.Rounded.PlayArrow,
+                        "Écouter", tint = Primary
+                    )
+                }
+                "pending", "sent" -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+                "failed" -> Icon(Icons.Rounded.ErrorOutline, null, tint = Sos)
+                else -> {}
+            }
+        }
+    }
 }

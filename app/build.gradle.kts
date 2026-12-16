@@ -111,10 +111,14 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.google.firebase:firebase-storage")
 
     // Coroutines (Flows, await() sur les Task Firebase)
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+
+    // Google Play Billing (abonnements)
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
 
     // Tests
     testImplementation("junit:junit:4.13.2")

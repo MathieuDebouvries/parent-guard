@@ -1,6 +1,6 @@
 {
   "name": "parentguard-functions",
-  "description": "Cloud Functions ParentGuard : push d'alerte SOS vers les parents",
+  "description": "Cloud Functions ParentGuard : push d'alerte SOS vers les parents + déclenchement de l'écoute ambiante vers l'enfant",
   "engines": {
     "node": "22"
   },

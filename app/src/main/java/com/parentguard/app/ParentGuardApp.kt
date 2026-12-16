@@ -1,6 +1,7 @@
 package com.parentguard.app
 
 import android.app.Application
+import com.parentguard.app.billing.BillingManager
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.util.Notifications
@@ -22,5 +23,7 @@ class ParentGuardApp : Application() {
         Notifications.createChannels(this)
         // Connexion anonyme en arrière-plan pour que Firestore soit prêt.
         appScope.launch { runCatching { FamilyRepository.ensureSignedIn() } }
+        // Connexion à Google Play Billing (abonnements) : offres + abonnement actif.
+        BillingManager.start(this)
     }
 }
