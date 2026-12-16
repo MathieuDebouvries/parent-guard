@@ -321,6 +321,17 @@ object FamilyRepository {
         return doc.id
     }
 
+    /** Côté parent : observe les secondes d'écoute consommées sur un mois ("YYYY-MM"). */
+    fun observeMicUsageSec(familyId: String, monthKey: String): Flow<Int> = callbackFlow {
+        val reg = db.collection("families").document(familyId)
+            .collection("micUsage").document(monthKey)
+            .addSnapshotListener { snap, err ->
+                if (err != null) { trySend(0); return@addSnapshotListener }
+                trySend((snap?.getLong("usedSec") ?: 0L).toInt())
+            }
+        awaitClose { reg.remove() }
+    }
+
     /** Côté parent : observe les demandes d'écoute récentes et leurs clips. */
     fun observeMicRequests(familyId: String, max: Long = 20): Flow<List<MicClip>> = callbackFlow {
         val reg = db.collection("families").document(familyId).collection("micRequests")

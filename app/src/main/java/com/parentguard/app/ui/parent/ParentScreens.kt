@@ -38,6 +38,7 @@ import com.parentguard.app.firebase.MicClip
 import com.parentguard.app.firebase.Zone
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import java.time.YearMonth
 import java.util.UUID
 import com.parentguard.app.location.LocationForegroundService
 import com.parentguard.app.schedule.BlockRule
@@ -616,6 +617,10 @@ private fun ContactsHint(text: String) {
 }
 
 /* ----------------------------- ÉCOUTE AMBIANTE ----------------------------- */
+
+/** Quota mensuel d'écoute ambiante (doit correspondre à MIC_QUOTA_SEC de la Cloud Function). */
+private const val MIC_QUOTA_SEC = 20 * 60
+
 @Composable
 fun ParentListenScreen(
     prefs: AppPrefs,
@@ -628,6 +633,13 @@ fun ParentListenScreen(
     val clips by remember(familyId) {
         if (familyId != null) FamilyRepository.observeMicRequests(familyId) else flowOf(emptyList())
     }.collectAsState(initial = emptyList())
+
+    // Quota mensuel consommé (20 min/mois).
+    val monthKey = remember { YearMonth.now().toString() }
+    val usedSec by remember(familyId, monthKey) {
+        if (familyId != null) FamilyRepository.observeMicUsageSec(familyId, monthKey) else flowOf(0)
+    }.collectAsState(initial = 0)
+    val remainingMin = ((MIC_QUOTA_SEC - usedSec).coerceAtLeast(0)) / 60
 
     // Durée sélectionnée pour la prochaine écoute (en secondes).
     var durationSec by remember { mutableIntStateOf(30) }
@@ -665,6 +677,12 @@ fun ParentListenScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Quota : $remainingMin min restantes ce mois-ci (sur 20).",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (remainingMin <= 0) Sos else MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Spacer(Modifier.height(12.dp))
                 Text("Durée", style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
@@ -678,21 +696,28 @@ fun ParentListenScreen(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
+                val quotaOk = usedSec + durationSec <= MIC_QUOTA_SEC
                 Button(
                     onClick = {
-                        if (familyId == null || requesting) return@Button
+                        if (familyId == null || requesting || !quotaOk) return@Button
                         requesting = true
                         scope.launch {
                             runCatching { FamilyRepository.requestMic(familyId, prefs.childId, durationSec) }
                             requesting = false
                         }
                     },
-                    enabled = familyId != null && !requesting,
+                    enabled = familyId != null && !requesting && quotaOk,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Rounded.Mic, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (requesting) "Demande en cours…" else "Écouter maintenant")
+                    Text(
+                        when {
+                            requesting -> "Demande en cours…"
+                            !quotaOk -> "Quota mensuel atteint"
+                            else -> "Écouter maintenant"
+                        }
+                    )
                 }
             }
         }
@@ -716,6 +741,18 @@ fun ParentListenScreen(
     }
 }
 
+/** Traduit un code d'erreur d'écoute en message lisible pour le parent. */
+private fun micErrorLabel(error: String?): String = when (error) {
+    "not_premium" -> "Échec · réservé au Premium"
+    "quota_exceeded" -> "Échec · quota mensuel atteint"
+    "no_child_token" -> "Échec · enfant injoignable"
+    "mic_not_available" -> "Échec · micro non autorisé sur le téléphone enfant"
+    "record_start_failed" -> "Échec · enregistrement impossible"
+    "upload_failed" -> "Échec · envoi du clip impossible"
+    "push_failed" -> "Échec · notification non reçue"
+    else -> "Échec"
+}
+
 @Composable
 private fun MicClipCard(clip: MicClip, isPlaying: Boolean, onPlay: () -> Unit) {
     PgCard(padding = 12.dp) {
@@ -728,7 +765,7 @@ private fun MicClipCard(clip: MicClip, isPlaying: Boolean, onPlay: () -> Unit) {
                 val sub = when (clip.status) {
                     "ready" -> DateUtils.getRelativeTimeSpanString(clip.createdAtMillis).toString()
                     "pending", "sent" -> "Enregistrement en cours…"
-                    "failed" -> "Échec" + (clip.error?.let { " · $it" } ?: "")
+                    "failed" -> micErrorLabel(clip.error)
                     else -> clip.status
                 }
                 Text(

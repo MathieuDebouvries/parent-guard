@@ -5,6 +5,9 @@ const { getMessaging } = require("firebase-admin/messaging");
 
 initializeApp();
 
+/** Quota mensuel d'écoute ambiante pour la formule Premium : 20 minutes. */
+const MIC_QUOTA_SEC = 20 * 60;
+
 /**
  * À chaque SOS écrit dans `families/{familyId}/sos/{sosId}`, envoie une
  * notification push à tous les appareils parents enregistrés de la famille,
@@ -123,6 +126,25 @@ exports.onMicRequestCreated = onDocumentCreated(
       return;
     }
 
+    // Quota mensuel (20 min/mois) : remis à zéro à chaque mois civil (approximation
+    // simple du « reset au renouvellement »). Le compteur vit dans micUsage/{YYYY-MM}.
+    const monthKey = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+    const usageRef = db
+      .collection("families").doc(familyId)
+      .collection("micUsage").doc(monthKey);
+    const usageSnap = await usageRef.get();
+    const usedSec = usageSnap.get("usedSec") || 0;
+    if (usedSec + durationSec > MIC_QUOTA_SEC) {
+      console.log(
+        `micRequest ${familyId}/${requestId} : quota mensuel atteint (${usedSec}/${MIC_QUOTA_SEC}s).`
+      );
+      await snap.ref.set(
+        { status: "failed", error: "quota_exceeded", failedAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+      return;
+    }
+
     // Retrouve l'enfant ciblé : childId indiqué dans la demande, sinon le premier enfant.
     let childDoc = null;
     if (req.childId) {
@@ -165,6 +187,11 @@ exports.onMicRequestCreated = onDocumentCreated(
       console.log(`micRequest ${familyId}/${requestId} : push envoyé à l'enfant.`);
       await snap.ref.set(
         { status: "sent", sentAt: FieldValue.serverTimestamp() },
+        { merge: true }
+      );
+      // Décompte la durée demandée du quota mensuel.
+      await usageRef.set(
+        { usedSec: FieldValue.increment(durationSec), updatedAt: FieldValue.serverTimestamp() },
         { merge: true }
       );
     } catch (e) {
