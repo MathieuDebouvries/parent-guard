@@ -16,9 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parentguard.app.R
 import com.parentguard.app.ui.theme.Cyan
 
 /**
@@ -67,15 +69,15 @@ class LockActivity : ComponentActivity() {
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Rounded.Bedtime, null, tint = Cyan, modifier = Modifier.size(34.dp)) }
                     Spacer(Modifier.height(18.dp))
-                    Text("C'est l'heure de la pause 🌙", color = Color.White,
+                    Text(stringResource(R.string.lock_pause_time), color = Color.White,
                         style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        if (until != null) "Débloqué à $until" else "Débloqué à la fin de la pause",
+                        if (until != null) stringResource(R.string.lock_unlocked_at, until) else stringResource(R.string.lock_unlocked_end),
                         color = Color(0xFF8EA0D8), fontSize = 20.sp
                     )
                     Spacer(Modifier.height(16.dp))
-                    Text("Les appels et le bouton SOS restent disponibles.",
+                    Text(stringResource(R.string.lock_calls_available),
                         color = Color(0xFF9AA3C4), textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium)
                 }

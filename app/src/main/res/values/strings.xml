@@ -262,4 +262,32 @@
     <string name="mic_err_upload">Échec · envoi du clip impossible</string>
     <string name="mic_err_push">Échec · notification non reçue</string>
     <string name="mic_err_generic">Échec</string>
+
+    <!-- Device Admin -->
+    <string name="admin_enable_explanation">Activez la protection pour empêcher la désinstallation de ParentGuard.</string>
+    <string name="admin_disable_warning">Désactiver ParentGuard retirera la protection parentale et permettra la désinstallation.</string>
+
+    <!-- SOS (notifications) -->
+    <string name="sos_default_child">Votre enfant</string>
+    <string name="sos_default_body">Alerte SOS reçue. Ouvre ParentGuard.</string>
+    <string name="sos_notif_body">Position partagée. Ouvre ParentGuard.</string>
+
+    <!-- Écran de pause (verrouillage) -->
+    <string name="lock_pause_time">C\'est l\'heure de la pause 🌙</string>
+    <string name="lock_unlocked_at">Débloqué à %1$s</string>
+    <string name="lock_unlocked_end">Débloqué à la fin de la pause</string>
+    <string name="lock_calls_available">Les appels et le bouton SOS restent disponibles.</string>
+
+    <!-- Jours (libellés de pause) -->
+    <string name="days_every">Tous les jours</string>
+    <string name="days_weekdays">Lun–Ven</string>
+    <string name="days_weekend">Week-end</string>
+    <string name="days_never">Jamais</string>
+    <string name="day_abbr_sun">Dim</string>
+    <string name="day_abbr_mon">Lun</string>
+    <string name="day_abbr_tue">Mar</string>
+    <string name="day_abbr_wed">Mer</string>
+    <string name="day_abbr_thu">Jeu</string>
+    <string name="day_abbr_fri">Ven</string>
+    <string name="day_abbr_sat">Sam</string>
 </resources>

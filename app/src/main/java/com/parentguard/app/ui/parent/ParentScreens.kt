@@ -437,6 +437,27 @@ private fun HintText(text: String) {
     )
 }
 
+/** Libellé localisé des jours d'une règle de pause (ex. « Lun–Ven », « Lun, Mer »). */
+@Composable
+private fun blockDaysLabel(days: Set<Int>): String = when {
+    days.size == 7 -> stringResource(R.string.days_every)
+    days == BlockRule.WEEKDAYS -> stringResource(R.string.days_weekdays)
+    days == BlockRule.WEEKEND -> stringResource(R.string.days_weekend)
+    days.isEmpty() -> stringResource(R.string.days_never)
+    else -> {
+        val abbr = mapOf(
+            1 to stringResource(R.string.day_abbr_sun),
+            2 to stringResource(R.string.day_abbr_mon),
+            3 to stringResource(R.string.day_abbr_tue),
+            4 to stringResource(R.string.day_abbr_wed),
+            5 to stringResource(R.string.day_abbr_thu),
+            6 to stringResource(R.string.day_abbr_fri),
+            7 to stringResource(R.string.day_abbr_sat),
+        )
+        (1..7).filter { it in days }.joinToString(", ") { abbr[it] ?: "?" }
+    }
+}
+
 @Composable
 private fun BlockRuleCard(
     rule: BlockRule,
@@ -449,7 +470,7 @@ private fun BlockRuleCard(
             Column(Modifier.weight(1f).clickable { onEdit() }) {
                 Text("${rule.emoji} ${rule.startHHmm} → ${rule.endHHmm}",
                     style = MaterialTheme.typography.titleMedium)
-                Text("${rule.label} · ${rule.daysLabel}",
+                Text("${rule.label} · ${blockDaysLabel(rule.days)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

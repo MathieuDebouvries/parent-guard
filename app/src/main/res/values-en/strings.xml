@@ -262,4 +262,32 @@
     <string name="mic_err_upload">Failed · clip upload impossible</string>
     <string name="mic_err_push">Failed · notification not received</string>
     <string name="mic_err_generic">Failed</string>
+
+    <!-- Device Admin -->
+    <string name="admin_enable_explanation">Enable protection to prevent ParentGuard from being uninstalled.</string>
+    <string name="admin_disable_warning">Disabling ParentGuard will remove parental protection and allow uninstallation.</string>
+
+    <!-- SOS (notifications) -->
+    <string name="sos_default_child">Your child</string>
+    <string name="sos_default_body">SOS alert received. Open ParentGuard.</string>
+    <string name="sos_notif_body">Location shared. Open ParentGuard.</string>
+
+    <!-- Pause (lock) screen -->
+    <string name="lock_pause_time">Pause time 🌙</string>
+    <string name="lock_unlocked_at">Unlocked at %1$s</string>
+    <string name="lock_unlocked_end">Unlocked when the pause ends</string>
+    <string name="lock_calls_available">Calls and the SOS button remain available.</string>
+
+    <!-- Days (pause labels) -->
+    <string name="days_every">Every day</string>
+    <string name="days_weekdays">Mon–Fri</string>
+    <string name="days_weekend">Weekend</string>
+    <string name="days_never">Never</string>
+    <string name="day_abbr_sun">Sun</string>
+    <string name="day_abbr_mon">Mon</string>
+    <string name="day_abbr_tue">Tue</string>
+    <string name="day_abbr_wed">Wed</string>
+    <string name="day_abbr_thu">Thu</string>
+    <string name="day_abbr_fri">Fri</string>
+    <string name="day_abbr_sat">Sat</string>
 </resources>

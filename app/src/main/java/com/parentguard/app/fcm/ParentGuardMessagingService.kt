@@ -36,10 +36,10 @@ class ParentGuardMessagingService : FirebaseMessagingService() {
         }
 
         // Par défaut : alerte SOS affichée côté parent.
-        val childName = data["childName"] ?: message.notification?.title ?: "Votre enfant"
+        val childName = data["childName"] ?: message.notification?.title ?: getString(R.string.sos_default_child)
         val body = data["body"]
             ?: message.notification?.body
-            ?: "Alerte SOS reçue. Ouvre ParentGuard."
+            ?: getString(R.string.sos_default_body)
         showSosNotification(childName, body)
     }
 
