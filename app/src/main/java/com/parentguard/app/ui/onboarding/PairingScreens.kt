@@ -10,11 +10,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parentguard.app.R
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.ui.theme.Cyan
@@ -50,10 +52,10 @@ fun ParentPairingScreen(prefs: AppPrefs, onReady: () -> Unit) {
             Spacer(Modifier.height(40.dp))
             Icon(Icons.Rounded.Link, null, tint = Primary, modifier = Modifier.size(44.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Relie le téléphone de l'enfant", style = MaterialTheme.typography.headlineSmall,
+            Text(stringResource(R.string.pairing_parent_title), style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center)
             Text(
-                "Saisis ce code dans l'app ParentGuard du téléphone de l'enfant.",
+                stringResource(R.string.pairing_parent_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
             )
@@ -66,7 +68,7 @@ fun ParentPairingScreen(prefs: AppPrefs, onReady: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 when {
-                    error -> Text("Erreur de connexion à Firebase", color = Sos)
+                    error -> Text(stringResource(R.string.pairing_firebase_error), color = Sos)
                     code == null -> CircularProgressIndicator()
                     else -> Text(
                         code!!, fontSize = 40.sp, fontWeight = FontWeight.Bold,
@@ -80,7 +82,7 @@ fun ParentPairingScreen(prefs: AppPrefs, onReady: () -> Unit) {
                 onClick = onReady,
                 enabled = code != null,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Continuer") }
+            ) { Text(stringResource(R.string.action_continue)) }
             Spacer(Modifier.height(8.dp))
         }
     }
@@ -95,6 +97,7 @@ fun ChildPairingScreen(prefs: AppPrefs, onPaired: () -> Unit) {
     var code by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    val codeNotFound = stringResource(R.string.pairing_code_not_found)
 
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
@@ -107,9 +110,9 @@ fun ChildPairingScreen(prefs: AppPrefs, onPaired: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Rounded.Link, null, tint = Cyan, modifier = Modifier.size(30.dp)) }
             Spacer(Modifier.height(18.dp))
-            Text("Relie-toi à tes parents", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.pairing_child_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Saisis le code affiché sur le téléphone de ton parent.",
+                stringResource(R.string.pairing_child_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
             )
@@ -118,7 +121,7 @@ fun ChildPairingScreen(prefs: AppPrefs, onPaired: () -> Unit) {
             OutlinedTextField(
                 value = code,
                 onValueChange = { if (it.length <= 6) { code = it.uppercase(); error = null } },
-                label = { Text("Code à 6 caractères") },
+                label = { Text(stringResource(R.string.pairing_code_label)) },
                 singleLine = true,
                 isError = error != null,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
@@ -142,7 +145,7 @@ fun ChildPairingScreen(prefs: AppPrefs, onPaired: () -> Unit) {
                             prefs.childId = FamilyRepository.uid
                             onPaired()
                         } else {
-                            error = "Code introuvable. Vérifie avec ton parent."
+                            error = codeNotFound
                         }
                     }
                 },
@@ -151,7 +154,7 @@ fun ChildPairingScreen(prefs: AppPrefs, onPaired: () -> Unit) {
             ) {
                 if (loading) CircularProgressIndicator(
                     modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary
-                ) else Text("Associer")
+                ) else Text(stringResource(R.string.pairing_join_button))
             }
             Spacer(Modifier.height(8.dp))
         }

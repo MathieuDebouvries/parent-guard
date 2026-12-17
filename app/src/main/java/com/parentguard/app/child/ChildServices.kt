@@ -29,6 +29,15 @@ object ChildServices {
             LocationForegroundService.start(context)
         }
 
+        // Enregistre le token FCM de l'enfant pour recevoir les demandes d'écoute (push), même app fermée.
+        val fid = prefs.familyId
+        val cid = prefs.childId
+        if (fid != null && cid != null) {
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching { FamilyRepository.registerChildToken(fid, cid) }
+            }
+        }
+
         // Pauses programmées : nécessite l'autorisation des alarmes exactes.
         if (Perms.exactAlarms(context)) {
             // 1) Programme tout de suite à partir du cache local (fonctionne hors-ligne / au boot).

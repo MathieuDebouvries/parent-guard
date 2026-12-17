@@ -18,10 +18,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parentguard.app.R
 import com.parentguard.app.child.ChildServices
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.sos.SosManager
@@ -55,8 +57,8 @@ fun ChildRoot(prefs: AppPrefs) {
                 ) { Text("L", color = Color.White, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("Salut !", color = Color.White, style = MaterialTheme.typography.titleMedium)
-                    Text("Connecté à tes parents", color = Color(0xFF8EA0D8),
+                    Text(stringResource(R.string.child_greeting), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.child_connected), color = Color(0xFF8EA0D8),
                         style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -78,14 +80,14 @@ fun ChildRoot(prefs: AppPrefs) {
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("SOS", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                        Text("APPUIE", color = Color.White.copy(0.9f), fontSize = 11.sp,
+                        Text(stringResource(R.string.child_sos_press), color = Color.White.copy(0.9f), fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 AnimatedVisibility(!fired) {
                     Text(
-                        "Appuie en cas de besoin. Tes parents reçoivent ta position et une alarme se déclenche.",
+                        stringResource(R.string.child_sos_hint),
                         color = Color(0xFFAEB9E4), textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -97,7 +99,7 @@ fun ChildRoot(prefs: AppPrefs) {
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
                             Text(
-                                "🚨 Alerte envoyée avec ta position. Reste où tu es.",
+                                stringResource(R.string.child_sos_sent),
                                 color = Color.White, textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(12.dp),
                                 style = MaterialTheme.typography.bodyMedium
@@ -109,7 +111,7 @@ fun ChildRoot(prefs: AppPrefs) {
                                 SosManager.stopAlarm(context)
                                 fired = false
                             }
-                        ) { Text("Arrêter l'alarme") }
+                        ) { Text(stringResource(R.string.child_stop_alarm)) }
                     }
                 }
             }
@@ -119,9 +121,9 @@ fun ChildRoot(prefs: AppPrefs) {
                 Modifier.fillMaxWidth().padding(18.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                KidStat(Icons.Rounded.Place, "Partagée", "Position", Modifier.weight(1f))
-                KidStat(Icons.Rounded.Schedule, "1h30", "Avant pause", Modifier.weight(1f))
-                KidStat(Icons.Rounded.Call, "Appeler", "Famille", Modifier.weight(1f))
+                KidStat(Icons.Rounded.Place, stringResource(R.string.child_stat_shared), stringResource(R.string.child_stat_location), Modifier.weight(1f))
+                KidStat(Icons.Rounded.Schedule, "1h30", stringResource(R.string.child_stat_before_pause), Modifier.weight(1f))
+                KidStat(Icons.Rounded.Call, stringResource(R.string.child_stat_call), stringResource(R.string.child_stat_family), Modifier.weight(1f))
             }
         }
     }

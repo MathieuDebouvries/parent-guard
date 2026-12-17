@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Règles Firebase Storage pour ParentGuard.
+//
+// Seul fichier stocké aujourd'hui : les clips d'écoute ambiante, sous
+//   families/{familyId}/clips/{requestId}.m4a
+// L'enfant (membre de la famille) téléverse le clip ; le parent le lit via
+// l'URL de téléchargement tokenisée écrite dans le document micRequest.
+//
+// L'appartenance à une famille est dérivée des données Firestore déjà écrites
+// par l'app (mêmes critères que firestore.rules), via firestore.get / exists.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Membre = créateur de la famille, ou enfant rattaché, ou parent enregistré.
+    function isMember(familyId) {
+      return signedIn() && (
+        (
+          firestore.exists(/databases/(default)/documents/families/$(familyId)) &&
+          firestore.get(/databases/(default)/documents/families/$(familyId)).data.createdBy == request.auth.uid
+        ) ||
+        firestore.exists(/databases/(default)/documents/families/$(familyId)/children/$(request.auth.uid)) ||
+        firestore.exists(/databases/(default)/documents/families/$(familyId)/parents/$(request.auth.uid))
+      );
+    }
+
+    // Clips d'écoute ambiante : lecture/écriture réservées aux membres.
+    // Écriture bornée aux fichiers audio de taille raisonnable.
+    match /families/{familyId}/clips/{clip} {
+      allow read: if isMember(familyId);
+      allow write: if isMember(familyId)
+        && request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+    }
+
+    // Tout le reste est refusé par défaut.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

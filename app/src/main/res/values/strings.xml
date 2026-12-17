@@ -5,16 +5,289 @@
     <string name="device_admin_description">Empêche la désinstallation de ParentGuard et applique les pauses programmées. Géré par le parent.</string>
 
     <!-- Onboarding -->
+    <string name="role_tagline">Contrôle parental bienveillant</string>
     <string name="role_title">Qui utilise ce téléphone ?</string>
     <string name="role_parent">Je suis le parent</string>
+    <string name="role_parent_subtitle">Gérer la localisation, les pauses et les alertes</string>
     <string name="role_child">C\'est le téléphone de l\'enfant</string>
+    <string name="role_child_subtitle">Écran simple avec bouton SOS</string>
 
     <!-- Notifications -->
     <string name="channel_location_name">Localisation</string>
     <string name="channel_location_desc">Partage de la position en continu</string>
     <string name="channel_sos_name">Alertes SOS</string>
     <string name="channel_sos_desc">Alertes d\'urgence envoyées par l\'enfant</string>
+    <string name="channel_mic_name">Écoute ambiante</string>
+    <string name="channel_mic_desc">Signale quand le micro est activé à distance par le parent</string>
 
     <string name="notif_location">ParentGuard partage la position</string>
     <string name="notif_sos">🚨 Alerte SOS de %1$s</string>
+    <string name="notif_mic_title">🎙️ Micro activé par le parent</string>
+    <string name="notif_mic_text">ParentGuard enregistre un court extrait sonore.</string>
+
+    <!-- Code PIN -->
+    <string name="pin_title_unlock">Code parent</string>
+    <string name="pin_title_confirm">Confirme le code</string>
+    <string name="pin_title_create">Crée un code parent</string>
+    <string name="pin_subtitle_unlock">Saisis ton code à 4 chiffres</string>
+    <string name="pin_subtitle_confirm">Saisis-le une seconde fois</string>
+    <string name="pin_subtitle_create">4 chiffres pour protéger les réglages</string>
+    <string name="pin_error_mismatch">Les codes ne correspondent pas</string>
+    <string name="pin_error_incorrect">Code incorrect</string>
+    <string name="cd_delete">Effacer</string>
+
+    <!-- Écran enfant -->
+    <string name="child_greeting">Salut !</string>
+    <string name="child_connected">Connecté à tes parents</string>
+    <string name="child_sos_press">APPUIE</string>
+    <string name="child_sos_hint">Appuie en cas de besoin. Tes parents reçoivent ta position et une alarme se déclenche.</string>
+    <string name="child_sos_sent">🚨 Alerte envoyée avec ta position. Reste où tu es.</string>
+    <string name="child_stop_alarm">Arrêter l\'alarme</string>
+    <string name="child_stat_shared">Partagée</string>
+    <string name="child_stat_location">Position</string>
+    <string name="child_stat_before_pause">Avant pause</string>
+    <string name="child_stat_call">Appeler</string>
+    <string name="child_stat_family">Famille</string>
+
+    <!-- Appairage -->
+    <string name="pairing_parent_title">Relie le téléphone de l\'enfant</string>
+    <string name="pairing_parent_subtitle">Saisis ce code dans l\'app ParentGuard du téléphone de l\'enfant.</string>
+    <string name="pairing_firebase_error">Erreur de connexion à Firebase</string>
+    <string name="action_continue">Continuer</string>
+    <string name="pairing_child_title">Relie-toi à tes parents</string>
+    <string name="pairing_child_subtitle">Saisis le code affiché sur le téléphone de ton parent.</string>
+    <string name="pairing_code_label">Code à 6 caractères</string>
+    <string name="pairing_code_not_found">Code introuvable. Vérifie avec ton parent.</string>
+    <string name="pairing_join_button">Associer</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_finish">Terminer</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_granted">Autorisé</string>
+    <string name="cd_locked">Verrouillé</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Inactive</string>
+
+    <!-- Protection (réglages parent) -->
+    <string name="protection_title">Protection</string>
+    <string name="protection_disable_title">Lever la protection ?</string>
+    <string name="protection_disable_text">Le téléphone pourra être désinstallé de ParentGuard. Tu pourras la réactiver à tout moment.</string>
+    <string name="protection_disable_confirm">Désactiver</string>
+    <string name="protection_anti_uninstall">Anti-désinstallation</string>
+    <string name="protection_anti_uninstall_desc">Empêche de retirer ParentGuard du téléphone</string>
+    <string name="protection_disable_button">Désactiver la protection</string>
+    <string name="protection_enable_button">Activer la protection</string>
+    <string name="protection_change_pin">Changer le code parent</string>
+    <string name="protection_change_pin_desc">Définir un nouveau code à 4 chiffres</string>
+    <string name="protection_warning">La désactivation finale se fait dans les réglages Android ; cet écran protège l\'accès derrière ton code.</string>
+
+    <!-- Parcours des permissions (enfant) -->
+    <string name="setup_title">Préparons le téléphone</string>
+    <string name="setup_subtitle">Autorise ces accès pour que ParentGuard fonctionne. Tu peux en autoriser certains plus tard.</string>
+    <string name="setup_progress">%1$d / %2$d autorisés</string>
+    <string name="setup_allow_all_to_finish">Autorise tout pour terminer</string>
+    <string name="setup_continue_anyway">Continuer quand même</string>
+    <string name="perm_loc_bg_blocked">Autorise d\'abord la localisation</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_desc">Alertes et rappels de pause</string>
+    <string name="perm_loc_fg_title">Localisation</string>
+    <string name="perm_loc_fg_desc">Partager la position avec les parents</string>
+    <string name="perm_loc_bg_title">Localisation en continu</string>
+    <string name="perm_loc_bg_desc">« Toujours autoriser » pour le suivi en arrière-plan</string>
+    <string name="perm_contacts_title">Contacts</string>
+    <string name="perm_contacts_desc">Repérer les numéros inconnus</string>
+    <string name="perm_alarms_title">Alarmes exactes</string>
+    <string name="perm_alarms_desc">Déclencher les pauses à l\'heure pile</string>
+    <string name="perm_overlay_title">Affichage par-dessus les apps</string>
+    <string name="perm_overlay_desc">Montrer l\'écran de pause</string>
+    <string name="perm_admin_title">Protection ParentGuard</string>
+    <string name="perm_admin_desc">Empêcher la désinstallation (Device Admin)</string>
+
+    <!-- Formules (abonnement) -->
+    <string name="tier_free">Gratuit</string>
+    <string name="tier_basic">Basic</string>
+    <string name="tier_premium">Premium</string>
+
+    <!-- Onglets parent -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_map">Carte</string>
+    <string name="tab_block">Blocage</string>
+    <string name="tab_listen">Écoute</string>
+    <string name="tab_contacts">Contacts</string>
+
+    <!-- Tableau de bord parent -->
+    <string name="dash_hello">Bonjour 👋</string>
+    <string name="dash_subtitle">Tout est sous contrôle.</string>
+    <string name="dash_settings_cd">Protection et réglages</string>
+    <string name="dash_loc_shared">📍 Position partagée · %1$s</string>
+    <string name="dash_loc_waiting">En attente de position…</string>
+    <string name="dash_sos_alert">Alerte SOS de %1$s</string>
+    <string name="status_online">En ligne</string>
+    <string name="status_offline">Hors ligne</string>
+    <string name="stat_battery">Batterie</string>
+    <string name="common_yes">Oui</string>
+    <string name="section_quick_access">Accès rapide</string>
+    <string name="quick_locate">Localiser %1$s</string>
+    <string name="quick_locate_desc">Carte en temps réel · zones sûres</string>
+    <string name="quick_block">Blocage &amp; horaires</string>
+    <string name="quick_block_desc">Pause prévue à 21:00</string>
+    <string name="quick_block_rules">3 règles</string>
+    <string name="section_subscription">Abonnement</string>
+    <string name="sub_upgrade_premium">Passer à Premium</string>
+    <string name="sub_manage">Abonnement %1$s</string>
+    <string name="sub_upgrade_desc">Zones, blocage, écoute micro…</string>
+    <string name="sub_manage_desc">Gérer ta formule</string>
+    <string name="section_last_alerts">Dernières alertes</string>
+    <string name="alert_arrived_school">Arrivée à l\'école</string>
+    <string name="alert_arrived_school_time">08:12 · zone sûre</string>
+    <string name="alert_evening_pause">Pause du soir activée</string>
+    <string name="alert_evening_pause_time">Hier 21:00</string>
+    <string name="ago_just_now">à l\'instant</string>
+    <string name="ago_minutes">il y a %1$d min</string>
+    <string name="ago_hours">il y a %1$d h</string>
+    <string name="ago_days">il y a %1$d j</string>
+
+    <!-- Abonnement (paywall) -->
+    <string name="sub_title">Abonnement</string>
+    <string name="sub_current">Formule actuelle : %1$s</string>
+    <string name="sub_blurb">Débloque plus de protection pour ta famille.</string>
+    <string name="sub_current_pill">Actuel</string>
+    <string name="sub_per_month">%1$s / mois</string>
+    <string name="sub_per_year">%1$s / an</string>
+    <string name="sub_monthly">Mensuel</string>
+    <string name="sub_yearly">Annuel</string>
+    <string name="sub_payment_note">Paiement géré par Google Play. Résiliable à tout moment depuis le Play Store.</string>
+    <string name="feat_realtime_location">Position en temps réel</string>
+    <string name="feat_sos_button">Bouton SOS d\'urgence</string>
+    <string name="feat_all_free">Tout le gratuit</string>
+    <string name="feat_safe_zones">Zones de sécurité</string>
+    <string name="feat_schedules">Horaires d\'utilisation</string>
+    <string name="feat_all_basic">Tout le Basic</string>
+    <string name="feat_app_blocking">Blocage d\'applications</string>
+    <string name="feat_mic_listening">Écoute ambiante (20 min/mois)</string>
+
+    <!-- Actions / libellés communs (suite) -->
+    <string name="action_add">Ajouter</string>
+    <string name="action_create">Créer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="cd_delete_item">Supprimer</string>
+    <string name="cd_listen">Écouter</string>
+    <string name="status_on">Actif</string>
+    <string name="default_child_name">Enfant</string>
+    <string name="default_zone_name">Zone</string>
+    <string name="default_pause_name">Pause</string>
+
+    <!-- Jours (initiales) -->
+    <string name="day_mon">L</string>
+    <string name="day_tue">M</string>
+    <string name="day_wed">M</string>
+    <string name="day_thu">J</string>
+    <string name="day_fri">V</string>
+    <string name="day_sat">S</string>
+    <string name="day_sun">D</string>
+
+    <!-- Verrou de formule (TierGate) -->
+    <string name="gate_title">Réservé à la formule %1$s</string>
+    <string name="gate_desc">%1$s est inclus dans %2$s.</string>
+    <string name="gate_upgrade">Passer à %1$s</string>
+    <string name="gate_feature_zones">Les zones de sécurité</string>
+    <string name="gate_feature_blocking">Le blocage et les horaires</string>
+    <string name="gate_feature_listening">L\'écoute ambiante</string>
+
+    <!-- Carte & zones -->
+    <string name="map_title">Localisation &amp; zones</string>
+    <string name="map_subtitle">Position en direct · alertes d\'entrée/sortie</string>
+    <string name="map_waiting_position">En attente de la position de l\'enfant…</string>
+    <string name="map_tip">Astuce : appui long sur la carte pour créer une zone à cet endroit.</string>
+    <string name="map_safe_zones">Zones sûres</string>
+    <string name="zones_hint_no_child">Appaire d\'abord un enfant pour définir des zones.</string>
+    <string name="zones_hint_empty">Aucune zone. Appui long sur la carte (ou « Ajouter ») pour en créer une.</string>
+    <string name="zone_radius">Rayon %1$d m</string>
+    <string name="section_zone_events">Dernières entrées / sorties</string>
+    <string name="zone_event_enter">Entrée · %1$s</string>
+    <string name="zone_event_exit">Sortie · %1$s</string>
+    <string name="zone_dialog_title">Nouvelle zone sûre</string>
+    <string name="zone_name_label">Nom (ex. École, Maison)</string>
+    <string name="zone_radius_slider">Rayon : %1$d m</string>
+    <string name="zone_centered_hint">Centrée sur le point choisi sur la carte.</string>
+    <string name="safezone_alert_desc">Alerte à l\'arrivée et au départ</string>
+
+    <!-- Blocage & horaires -->
+    <string name="block_title">Blocage &amp; horaires</string>
+    <string name="block_subtitle">Pauses programmées, sans action manuelle</string>
+    <string name="block_now">Bloquer maintenant</string>
+    <string name="block_now_desc">Verrouille le téléphone de l\'enfant</string>
+    <string name="block_scheduled_pauses">Pauses programmées</string>
+    <string name="block_hint_no_child">Appaire d\'abord un enfant pour définir des pauses.</string>
+    <string name="block_hint_empty">Aucune pause programmée. Touche « Ajouter » pour en créer une.</string>
+    <string name="block_always_allowed">Toujours autorisé</string>
+    <string name="block_calls_sos">Appels &amp; SOS</string>
+    <string name="block_calls_sos_desc">Jamais bloqués, même en pause</string>
+    <string name="block_rule_new">Nouvelle pause</string>
+    <string name="block_rule_edit">Modifier la pause</string>
+    <string name="block_rule_name_label">Nom (ex. Dodo, École)</string>
+    <string name="block_rule_start">Début %1$s</string>
+    <string name="block_rule_end">Fin %1$s</string>
+    <string name="block_rule_days">Jours</string>
+
+    <!-- Répertoire -->
+    <string name="contacts_title">Répertoire</string>
+    <string name="contacts_subtitle">Contacts de l\'enfant · %1$d</string>
+    <string name="contacts_hint_no_child">Appaire d\'abord un enfant.</string>
+    <string name="contacts_hint_empty">Aucun contact reçu. Vérifie que l\'app de l\'enfant a la permission Contacts et une connexion internet.</string>
+
+    <!-- Écoute ambiante -->
+    <string name="listen_title">Écoute ambiante</string>
+    <string name="listen_subtitle">Écoute un court extrait de l\'environnement de l\'enfant</string>
+    <string name="listen_new">Nouvelle écoute</string>
+    <string name="listen_notice">L\'enfant verra une notification « Micro activé » pendant l\'enregistrement.</string>
+    <string name="listen_quota">Quota : %1$d min restantes ce mois-ci (sur %2$d).</string>
+    <string name="listen_duration">Durée</string>
+    <string name="listen_requesting">Demande en cours…</string>
+    <string name="listen_quota_reached">Quota mensuel atteint</string>
+    <string name="listen_now">Écouter maintenant</string>
+    <string name="listen_clips">Extraits</string>
+    <string name="listen_hint_no_child">Appaire d\'abord un enfant pour utiliser l\'écoute.</string>
+    <string name="listen_hint_empty">Aucun extrait. Touche « Écouter maintenant » pour en demander un.</string>
+    <string name="clip_extract">Extrait de %1$ds</string>
+    <string name="clip_recording">Enregistrement en cours…</string>
+    <string name="mic_err_not_premium">Échec · réservé au Premium</string>
+    <string name="mic_err_quota">Échec · quota mensuel atteint</string>
+    <string name="mic_err_no_token">Échec · enfant injoignable</string>
+    <string name="mic_err_mic_unavailable">Échec · micro non autorisé sur le téléphone enfant</string>
+    <string name="mic_err_record">Échec · enregistrement impossible</string>
+    <string name="mic_err_upload">Échec · envoi du clip impossible</string>
+    <string name="mic_err_push">Échec · notification non reçue</string>
+    <string name="mic_err_generic">Échec</string>
+
+    <!-- Device Admin -->
+    <string name="admin_enable_explanation">Activez la protection pour empêcher la désinstallation de ParentGuard.</string>
+    <string name="admin_disable_warning">Désactiver ParentGuard retirera la protection parentale et permettra la désinstallation.</string>
+
+    <!-- SOS (notifications) -->
+    <string name="sos_default_child">Votre enfant</string>
+    <string name="sos_default_body">Alerte SOS reçue. Ouvre ParentGuard.</string>
+    <string name="sos_notif_body">Position partagée. Ouvre ParentGuard.</string>
+
+    <!-- Écran de pause (verrouillage) -->
+    <string name="lock_pause_time">C\'est l\'heure de la pause 🌙</string>
+    <string name="lock_unlocked_at">Débloqué à %1$s</string>
+    <string name="lock_unlocked_end">Débloqué à la fin de la pause</string>
+    <string name="lock_calls_available">Les appels et le bouton SOS restent disponibles.</string>
+
+    <!-- Jours (libellés de pause) -->
+    <string name="days_every">Tous les jours</string>
+    <string name="days_weekdays">Lun–Ven</string>
+    <string name="days_weekend">Week-end</string>
+    <string name="days_never">Jamais</string>
+    <string name="day_abbr_sun">Dim</string>
+    <string name="day_abbr_mon">Lun</string>
+    <string name="day_abbr_tue">Mar</string>
+    <string name="day_abbr_wed">Mer</string>
+    <string name="day_abbr_thu">Jeu</string>
+    <string name="day_abbr_fri">Ven</string>
+    <string name="day_abbr_sat">Sam</string>
 </resources>

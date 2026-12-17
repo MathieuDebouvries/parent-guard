@@ -16,7 +16,7 @@ class ParentGuardDeviceAdminReceiver : DeviceAdminReceiver() {
     }
 
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
-        return "Désactiver ParentGuard retirera la protection parentale et permettra la désinstallation."
+        return context.getString(com.parentguard.app.R.string.admin_disable_warning)
     }
 
     override fun onDisabled(context: Context, intent: Intent) {

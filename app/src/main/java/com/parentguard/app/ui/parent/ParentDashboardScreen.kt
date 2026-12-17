@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.parentguard.app.R
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.ui.components.*
@@ -35,8 +39,11 @@ fun ParentDashboardScreen(
     modifier: Modifier = Modifier,
     onOpenTab: (QuickTarget) -> Unit,
     onOpenProtection: () -> Unit,
+    onOpenSubscription: () -> Unit = {},
 ) {
+    val context = LocalContext.current
     val name = prefs.childName
+    val tier by com.parentguard.app.billing.BillingManager.tier.collectAsStateWithLifecycle()
 
     // Données live de l'enfant via Firestore.
     val childState by remember(prefs.familyId) {
@@ -52,8 +59,8 @@ fun ParentDashboardScreen(
     val online = cs != null && now - cs.updatedAtMillis < 5 * 60_000L
     val hasPos = cs?.lat != null && cs.lng != null
     val batteryText = cs?.battery?.takeIf { it in 0..100 }?.let { "$it%" } ?: "—"
-    val locText = if (hasPos) "📍 Position partagée · ${ago(cs!!.updatedAtMillis, now)}"
-        else "En attente de position…"
+    val locText = if (hasPos) stringResource(R.string.dash_loc_shared, ago(context, cs!!.updatedAtMillis, now))
+        else stringResource(R.string.dash_loc_waiting)
     val sosActive = sos?.let { now - it.atMillis < 10 * 60_000L } == true
 
     Column(
@@ -65,15 +72,15 @@ fun ParentDashboardScreen(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Bonjour 👋", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.dash_hello), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Tout est sous contrôle.",
+                    stringResource(R.string.dash_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = onOpenProtection) {
-                Icon(Icons.Rounded.Settings, "Protection et réglages")
+                Icon(Icons.Rounded.Settings, stringResource(R.string.dash_settings_cd))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -87,10 +94,10 @@ fun ParentDashboardScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Alerte SOS de ${sos?.name?.takeIf { it.isNotBlank() } ?: displayName}",
+                            stringResource(R.string.dash_sos_alert, sos?.name?.takeIf { it.isNotBlank() } ?: displayName),
                             color = Color.White, style = MaterialTheme.typography.titleMedium
                         )
-                        Text(ago(sos!!.atMillis, now), color = Color.White.copy(0.9f),
+                        Text(ago(context, sos!!.atMillis, now), color = Color.White.copy(0.9f),
                             style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -118,43 +125,51 @@ fun ParentDashboardScreen(
                         Text(locText, color = Color.White.copy(0.85f),
                             style = MaterialTheme.typography.bodyMedium)
                     }
-                    StatusPill(if (online) "En ligne" else "Hors ligne", if (online) Safe else Warn)
+                    StatusPill(if (online) stringResource(R.string.status_online) else stringResource(R.string.status_offline), if (online) Safe else Warn)
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroStat(batteryText, "Batterie", Modifier.weight(1f))
-                    HeroStat(if (hasPos) "Oui" else "—", "Position", Modifier.weight(1f))
-                    HeroStat(if (online) "OK" else "—", "En ligne", Modifier.weight(1f))
+                    HeroStat(batteryText, stringResource(R.string.stat_battery), Modifier.weight(1f))
+                    HeroStat(if (hasPos) stringResource(R.string.common_yes) else "—", stringResource(R.string.child_stat_location), Modifier.weight(1f))
+                    HeroStat(if (online) "OK" else "—", stringResource(R.string.status_online), Modifier.weight(1f))
                 }
             }
         }
 
-        SectionLabel("Accès rapide")
-        QuickCard(Icons.Rounded.Place, Primary, "Localiser $name", "Carte en temps réel · zones sûres",
+        SectionLabel(stringResource(R.string.section_quick_access))
+        QuickCard(Icons.Rounded.Place, Primary, stringResource(R.string.quick_locate, name), stringResource(R.string.quick_locate_desc),
             pill = "Live" to Safe) { onOpenTab(QuickTarget.MAP) }
         Spacer(Modifier.height(10.dp))
-        QuickCard(Icons.Rounded.Block, Warn, "Blocage & horaires", "Pause prévue à 21:00",
-            pill = "3 règles" to Warn) { onOpenTab(QuickTarget.BLOCK) }
+        QuickCard(Icons.Rounded.Block, Warn, stringResource(R.string.quick_block), stringResource(R.string.quick_block_desc),
+            pill = stringResource(R.string.quick_block_rules) to Warn) { onOpenTab(QuickTarget.BLOCK) }
 
-        SectionLabel("Dernières alertes")
+        SectionLabel(stringResource(R.string.section_subscription))
+        QuickCard(
+            Icons.Rounded.Star, Warn,
+            if (tier == com.parentguard.app.billing.Tier.FREE) stringResource(R.string.sub_upgrade_premium) else stringResource(R.string.sub_manage, stringResource(tier.labelRes)),
+            if (tier == com.parentguard.app.billing.Tier.FREE) stringResource(R.string.sub_upgrade_desc) else stringResource(R.string.sub_manage_desc),
+            pill = stringResource(tier.labelRes) to if (tier == com.parentguard.app.billing.Tier.FREE) Warn else Safe
+        ) { onOpenSubscription() }
+
+        SectionLabel(stringResource(R.string.section_last_alerts))
         PgCard {
-            RowItem(Icons.Rounded.Check, Safe, "Arrivée à l'école", "08:12 · zone sûre")
+            RowItem(Icons.Rounded.Check, Safe, stringResource(R.string.alert_arrived_school), stringResource(R.string.alert_arrived_school_time))
             Spacer(Modifier.height(12.dp))
-            RowItem(Icons.Rounded.Schedule, Primary, "Pause du soir activée", "Hier 21:00")
+            RowItem(Icons.Rounded.Schedule, Primary, stringResource(R.string.alert_evening_pause), stringResource(R.string.alert_evening_pause_time))
         }
         Spacer(Modifier.height(16.dp))
     }
 }
 
-/** Libellé relatif « il y a X » à partir d'un timestamp. */
-private fun ago(millis: Long, now: Long): String {
-    if (millis <= 0L) return "à l'instant"
+/** Libellé relatif « il y a X » (localisé) à partir d'un timestamp. */
+private fun ago(context: android.content.Context, millis: Long, now: Long): String {
+    if (millis <= 0L) return context.getString(R.string.ago_just_now)
     val sec = (now - millis) / 1000
     return when {
-        sec < 60 -> "à l'instant"
-        sec < 3600 -> "il y a ${sec / 60} min"
-        sec < 86400 -> "il y a ${sec / 3600} h"
-        else -> "il y a ${sec / 86400} j"
+        sec < 60 -> context.getString(R.string.ago_just_now)
+        sec < 3600 -> context.getString(R.string.ago_minutes, sec / 60)
+        sec < 86400 -> context.getString(R.string.ago_hours, sec / 3600)
+        else -> context.getString(R.string.ago_days, sec / 86400)
     }
 }
 

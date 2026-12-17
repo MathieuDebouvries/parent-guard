@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -24,11 +25,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.parentguard.app.R
 import com.parentguard.app.admin.AdminManager
 import com.parentguard.app.permissions.Perms
 import com.parentguard.app.ui.components.IconBadge
@@ -46,18 +49,18 @@ private data class PermItem(
     val key: String,
     val icon: ImageVector,
     val tint: Color,
-    val title: String,
-    val desc: String,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int,
 )
 
 private val ITEMS = listOf(
-    PermItem(NOTIF, Icons.Rounded.Notifications, Primary, "Notifications", "Alertes et rappels de pause"),
-    PermItem(LOC_FG, Icons.Rounded.Place, Primary, "Localisation", "Partager la position avec les parents"),
-    PermItem(LOC_BG, Icons.Rounded.MyLocation, Cyan, "Localisation en continu", "« Toujours autoriser » pour le suivi en arrière-plan"),
-    PermItem(CONTACTS, Icons.Rounded.Contacts, Safe, "Contacts", "Repérer les numéros inconnus"),
-    PermItem(ALARMS, Icons.Rounded.Alarm, Warn, "Alarmes exactes", "Déclencher les pauses à l'heure pile"),
-    PermItem(OVERLAY, Icons.Rounded.Layers, Warn, "Affichage par-dessus les apps", "Montrer l'écran de pause"),
-    PermItem(ADMIN, Icons.Rounded.Shield, Sos, "Protection ParentGuard", "Empêcher la désinstallation (Device Admin)"),
+    PermItem(NOTIF, Icons.Rounded.Notifications, Primary, R.string.perm_notif_title, R.string.perm_notif_desc),
+    PermItem(LOC_FG, Icons.Rounded.Place, Primary, R.string.perm_loc_fg_title, R.string.perm_loc_fg_desc),
+    PermItem(LOC_BG, Icons.Rounded.MyLocation, Cyan, R.string.perm_loc_bg_title, R.string.perm_loc_bg_desc),
+    PermItem(CONTACTS, Icons.Rounded.Contacts, Safe, R.string.perm_contacts_title, R.string.perm_contacts_desc),
+    PermItem(ALARMS, Icons.Rounded.Alarm, Warn, R.string.perm_alarms_title, R.string.perm_alarms_desc),
+    PermItem(OVERLAY, Icons.Rounded.Layers, Warn, R.string.perm_overlay_title, R.string.perm_overlay_desc),
+    PermItem(ADMIN, Icons.Rounded.Shield, Sos, R.string.perm_admin_title, R.string.perm_admin_desc),
 )
 
 /**
@@ -134,9 +137,9 @@ fun ChildSetupScreen(onDone: () -> Unit) {
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
             ) {
                 Spacer(Modifier.height(16.dp))
-                Text("Préparons le téléphone", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Autorise ces accès pour que ParentGuard fonctionne. Tu peux en autoriser certains plus tard.",
+                    stringResource(R.string.setup_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -147,7 +150,7 @@ fun ChildSetupScreen(onDone: () -> Unit) {
                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape)
                 )
                 Text(
-                    "$grantedCount / ${ITEMS.size} autorisés",
+                    stringResource(R.string.setup_progress, grantedCount, ITEMS.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 6.dp)
@@ -169,11 +172,11 @@ fun ChildSetupScreen(onDone: () -> Unit) {
                         onClick = onDone,
                         modifier = Modifier.fillMaxWidth(),
                         enabled = grantedCount == ITEMS.size
-                    ) { Text(if (grantedCount == ITEMS.size) "Terminer" else "Autorise tout pour terminer") }
+                    ) { Text(if (grantedCount == ITEMS.size) stringResource(R.string.action_finish) else stringResource(R.string.setup_allow_all_to_finish)) }
                     TextButton(
                         onClick = onDone,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                    ) { Text("Continuer quand même") }
+                    ) { Text(stringResource(R.string.setup_continue_anyway)) }
                 }
             }
         }
@@ -197,19 +200,19 @@ private fun PermissionRow(
             IconBadge(item.icon, if (granted) Safe else item.tint)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(item.title, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (blocked) "Autorise d'abord la localisation" else item.desc,
+                    if (blocked) stringResource(R.string.perm_loc_bg_blocked) else stringResource(item.descRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(8.dp))
             when {
-                granted -> Icon(Icons.Rounded.CheckCircle, "Autorisé", tint = Safe)
-                blocked -> Icon(Icons.Rounded.Lock, "Verrouillé",
+                granted -> Icon(Icons.Rounded.CheckCircle, stringResource(R.string.cd_granted), tint = Safe)
+                blocked -> Icon(Icons.Rounded.Lock, stringResource(R.string.cd_locked),
                     tint = MaterialTheme.colorScheme.outline)
-                else -> FilledTonalButton(onClick = onRequest) { Text("Autoriser") }
+                else -> FilledTonalButton(onClick = onRequest) { Text(stringResource(R.string.action_allow)) }
             }
         }
     }

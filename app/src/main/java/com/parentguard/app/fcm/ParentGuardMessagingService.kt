@@ -8,6 +8,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.parentguard.app.MainActivity
 import com.parentguard.app.R
+import com.parentguard.app.child.MicRecordingService
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.data.Role
 import com.parentguard.app.firebase.FamilyRepository
@@ -27,21 +28,50 @@ class ParentGuardMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         val data = message.data
-        val childName = data["childName"] ?: message.notification?.title ?: "Votre enfant"
+
+        // Demande d'écoute ambiante adressée à l'enfant : lance l'enregistrement d'un extrait.
+        if (data["type"] == TYPE_MIC_REQUEST) {
+            handleMicRequest(data)
+            return
+        }
+
+        // Par défaut : alerte SOS affichée côté parent.
+        val childName = data["childName"] ?: message.notification?.title ?: getString(R.string.sos_default_child)
         val body = data["body"]
             ?: message.notification?.body
-            ?: "Alerte SOS reçue. Ouvre ParentGuard."
+            ?: getString(R.string.sos_default_body)
         showSosNotification(childName, body)
     }
 
-    /** Le token FCM peut changer : si cet appareil est un parent appairé, on le ré-enregistre. */
+    /**
+     * Côté enfant : un push « mic_request » demande l'enregistrement d'un court extrait.
+     * On ne démarre le service que si cet appareil est bien l'enfant appairé.
+     */
+    private fun handleMicRequest(data: Map<String, String>) {
+        val prefs = AppPrefs(this)
+        if (prefs.role != Role.CHILD || prefs.familyId == null) return
+
+        val requestId = data["requestId"] ?: return
+        val durationSec = data["durationSec"]?.toIntOrNull()
+            ?: MicRecordingService.DEFAULT_DURATION_SEC
+
+        MicRecordingService.start(this, requestId, durationSec)
+    }
+
+    /** Le token FCM peut changer : on le ré-enregistre selon le rôle de l'appareil appairé. */
     override fun onNewToken(token: String) {
         val prefs = AppPrefs(this)
-        val familyId = prefs.familyId
-        if (prefs.role == Role.PARENT && familyId != null) {
-            CoroutineScope(Dispatchers.IO).launch {
+        val familyId = prefs.familyId ?: return
+        when (prefs.role) {
+            Role.PARENT -> CoroutineScope(Dispatchers.IO).launch {
                 runCatching { FamilyRepository.saveParentToken(familyId, token) }
             }
+            Role.CHILD -> prefs.childId?.let { childId ->
+                CoroutineScope(Dispatchers.IO).launch {
+                    runCatching { FamilyRepository.saveChildToken(familyId, childId, token) }
+                }
+            }
+            else -> Unit
         }
     }
 
@@ -68,5 +98,10 @@ class ParentGuardMessagingService : FirebaseMessagingService() {
         runCatching {
             NotificationManagerCompat.from(this).notify(Notifications.NOTIF_SOS, notif)
         }
+    }
+
+    companion object {
+        /** Type de data-message FCM déclenchant une écoute ambiante côté enfant. */
+        const val TYPE_MIC_REQUEST = "mic_request"
     }
 }

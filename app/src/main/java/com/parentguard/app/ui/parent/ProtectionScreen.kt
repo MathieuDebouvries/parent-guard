@@ -16,10 +16,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.parentguard.app.R
 import com.parentguard.app.admin.AdminManager
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.ui.components.IconBadge
@@ -66,19 +68,19 @@ fun ProtectionScreen(prefs: AppPrefs, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmDisable = false },
             icon = { Icon(Icons.Rounded.Warning, null, tint = Sos) },
-            title = { Text("Lever la protection ?") },
+            title = { Text(stringResource(R.string.protection_disable_title)) },
             text = {
-                Text("Le téléphone pourra être désinstallé de ParentGuard. Tu pourras la réactiver à tout moment.")
+                Text(stringResource(R.string.protection_disable_text))
             },
             confirmButton = {
                 TextButton(onClick = {
                     admin.disable()
                     confirmDisable = false
                     tick++
-                }) { Text("Désactiver", color = Sos) }
+                }) { Text(stringResource(R.string.protection_disable_confirm), color = Sos) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDisable = false }) { Text("Annuler") }
+                TextButton(onClick = { confirmDisable = false }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -86,10 +88,10 @@ fun ProtectionScreen(prefs: AppPrefs, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Protection") },
+                title = { Text(stringResource(R.string.protection_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back))
                     }
                 }
             )
@@ -115,26 +117,26 @@ fun ProtectionScreen(prefs: AppPrefs, onBack: () -> Unit) {
                         IconBadge(Icons.Rounded.Shield, if (adminActive) Safe else Sos)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Anti-désinstallation", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.protection_anti_uninstall), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Empêche de retirer ParentGuard du téléphone",
+                                stringResource(R.string.protection_anti_uninstall_desc),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        StatusPill(if (adminActive) "Active" else "Inactive", if (adminActive) Safe else Sos)
+                        StatusPill(if (adminActive) stringResource(R.string.status_active) else stringResource(R.string.status_inactive), if (adminActive) Safe else Sos)
                     }
                     Spacer(Modifier.height(14.dp))
                     if (adminActive) {
                         OutlinedButton(
                             onClick = { confirmDisable = true },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Désactiver la protection", color = Sos) }
+                        ) { Text(stringResource(R.string.protection_disable_button), color = Sos) }
                     } else {
                         Button(
                             onClick = { settingsLauncher.launch(admin.enableIntent()) },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Activer la protection") }
+                        ) { Text(stringResource(R.string.protection_enable_button)) }
                     }
                 }
             }
@@ -152,8 +154,8 @@ fun ProtectionScreen(prefs: AppPrefs, onBack: () -> Unit) {
                     RowItem(
                         icon = Icons.Rounded.Key,
                         iconBg = MaterialTheme.colorScheme.primary,
-                        title = "Changer le code parent",
-                        subtitle = "Définir un nouveau code à 4 chiffres",
+                        title = stringResource(R.string.protection_change_pin),
+                        subtitle = stringResource(R.string.protection_change_pin_desc),
                         modifier = Modifier.weight(1f)
                     )
                     Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -165,7 +167,7 @@ fun ProtectionScreen(prefs: AppPrefs, onBack: () -> Unit) {
                 Icon(Icons.Rounded.Warning, null, tint = Warn, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(9.dp))
                 Text(
-                    "La désactivation finale se fait dans les réglages Android ; cet écran protège l'accès derrière ton code.",
+                    stringResource(R.string.protection_warning),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -36,6 +36,10 @@ object Perms {
     fun contacts(context: Context): Boolean =
         has(context, Manifest.permission.READ_CONTACTS)
 
+    /** Micro — nécessaire pour l'écoute ambiante déclenchée par le parent. */
+    fun microphone(context: Context): Boolean =
+        has(context, Manifest.permission.RECORD_AUDIO)
+
     /** Alarmes exactes — réglage spécial à partir d'Android 12. */
     fun exactAlarms(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true

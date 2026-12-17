@@ -20,7 +20,7 @@ class AdminManager(private val context: Context) {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component)
             putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Activez la protection pour empêcher la désinstallation de ParentGuard."
+                context.getString(com.parentguard.app.R.string.admin_enable_explanation)
             )
         }
 

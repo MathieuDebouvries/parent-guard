@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues proposées pour le changement de langue par app (Android 13+).
+     Le français est la langue par défaut (res/values/strings.xml) ;
+     l'anglais vit dans res/values-en/. Ajouter ici chaque nouvelle langue
+     (es, de, it…) en même temps que son dossier res/values-xx/. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="fr" />
+    <locale android:name="en" />
+</locale-config>

@@ -60,7 +60,22 @@ service cloud.firestore {
         allow create, update, delete: if signedIn() && request.auth.uid == uid;
       }
 
-      // Toutes les autres données (sos, zones, blockRules, events…) : membres uniquement.
+      // Compteur de quota d'écoute ambiante (20 min/mois).
+      // Lecture par les membres (le parent affiche le solde restant), mais
+      // écriture RÉSERVÉE à la Cloud Function (SDK admin, qui contourne ces
+      // règles). Un membre ne peut donc pas remettre son quota à zéro.
+      match /micUsage/{monthKey} {
+        allow read: if isMember(familyId);
+        allow write: if false;
+      }
+
+      // Toutes les autres données (sos, zones, blockRules, events, micRequests…) :
+      // membres uniquement.
+      //
+      // NOTE : `families/{familyId}.tier` (niveau d'abonnement) est écrit par
+      // l'app côté client (modèle d'habilitation « simple »). Un membre pourrait
+      // donc théoriquement se déclarer Premium sans payer : c'est la limite
+      // connue du modèle simple, à durcir plus tard (Play Developer API + RTDN).
       match /{document=**} {
         allow read, write: if isMember(familyId);
       }

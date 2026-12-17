@@ -65,7 +65,7 @@ object SosManager {
         val notif = NotificationCompat.Builder(context, Notifications.CHANNEL_SOS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(context.getString(R.string.notif_sos, childName))
-            .setContentText("Position partagée. Ouvre ParentGuard.")
+            .setContentText(context.getString(R.string.sos_notif_body))
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
