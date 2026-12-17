@@ -3,6 +3,7 @@ package com.parentguard.app.ui.parent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
@@ -22,18 +23,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.parentguard.app.R
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.firebase.FamilyRepository
 import com.parentguard.app.ui.pin.PinMode
 import com.parentguard.app.ui.pin.PinScreen
 
-private enum class ParentTab(val label: String, val icon: ImageVector) {
-    HOME("Accueil", Icons.Rounded.Home),
-    MAP("Carte", Icons.Rounded.Place),
-    BLOCK("Blocage", Icons.Rounded.Block),
-    LISTEN("Écoute", Icons.Rounded.Mic),
-    CONTACTS("Contacts", Icons.Rounded.Contacts),
+private enum class ParentTab(@StringRes val labelRes: Int, val icon: ImageVector) {
+    HOME(R.string.tab_home, Icons.Rounded.Home),
+    MAP(R.string.tab_map, Icons.Rounded.Place),
+    BLOCK(R.string.tab_block, Icons.Rounded.Block),
+    LISTEN(R.string.tab_listen, Icons.Rounded.Mic),
+    CONTACTS(R.string.tab_contacts, Icons.Rounded.Contacts),
 }
 
 @Composable
@@ -92,8 +95,8 @@ fun ParentRoot(prefs: AppPrefs) {
                     NavigationBarItem(
                         selected = tab == t,
                         onClick = { tab = t },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label) }
+                        icon = { Icon(t.icon, contentDescription = stringResource(t.labelRes)) },
+                        label = { Text(stringResource(t.labelRes)) }
                     )
                 }
             }

@@ -15,9 +15,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.parentguard.app.R
 import com.parentguard.app.billing.BillingIds
 import com.parentguard.app.billing.BillingManager
 import com.parentguard.app.billing.Tier
@@ -38,10 +40,10 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Abonnement") },
+                title = { Text(stringResource(R.string.sub_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.cd_back))
                     }
                 }
             )
@@ -56,11 +58,11 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
         ) {
             Spacer(Modifier.height(4.dp))
             Text(
-                "Formule actuelle : ${currentTier.labelFr}",
+                stringResource(R.string.sub_current, stringResource(currentTier.labelRes)),
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                "Débloque plus de protection pour ta famille.",
+                stringResource(R.string.sub_blurb),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -69,7 +71,7 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
             TierCard(
                 tier = Tier.FREE,
                 current = currentTier,
-                features = listOf("Position en temps réel", "Bouton SOS d'urgence"),
+                features = listOf(stringResource(R.string.feat_realtime_location), stringResource(R.string.feat_sos_button)),
                 productId = null,
                 activity = activity,
             )
@@ -79,9 +81,9 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
                 tier = Tier.BASIC,
                 current = currentTier,
                 features = listOf(
-                    "Tout le gratuit",
-                    "Zones de sécurité",
-                    "Horaires d'utilisation",
+                    stringResource(R.string.feat_all_free),
+                    stringResource(R.string.feat_safe_zones),
+                    stringResource(R.string.feat_schedules),
                 ),
                 productId = BillingIds.PRODUCT_BASIC,
                 activity = activity,
@@ -92,9 +94,9 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
                 tier = Tier.PREMIUM,
                 current = currentTier,
                 features = listOf(
-                    "Tout le Basic",
-                    "Blocage d'applications",
-                    "Écoute ambiante (20 min/mois)",
+                    stringResource(R.string.feat_all_basic),
+                    stringResource(R.string.feat_app_blocking),
+                    stringResource(R.string.feat_mic_listening),
                 ),
                 productId = BillingIds.PRODUCT_PREMIUM,
                 activity = activity,
@@ -102,7 +104,7 @@ fun SubscriptionScreen(prefs: AppPrefs, onBack: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Text(
-                "Paiement géré par Google Play. Résiliable à tout moment depuis le Play Store.",
+                stringResource(R.string.sub_payment_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -122,8 +124,8 @@ private fun TierCard(
     val isCurrent = current == tier
     PgCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tier.labelFr, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (isCurrent) StatusPill("Actuel", Safe)
+            Text(stringResource(tier.labelRes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (isCurrent) StatusPill(stringResource(R.string.sub_current_pill), Safe)
         }
         Spacer(Modifier.height(10.dp))
         features.forEach { f ->
@@ -145,14 +147,14 @@ private fun TierCard(
                     enabled = activity != null,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(monthly?.let { "$it / mois" } ?: "Mensuel")
+                    Text(monthly?.let { stringResource(R.string.sub_per_month, it) } ?: stringResource(R.string.sub_monthly))
                 }
                 OutlinedButton(
                     onClick = { activity?.let { BillingManager.purchase(it, productId, BillingIds.PLAN_YEARLY) } },
                     enabled = activity != null,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(yearly?.let { "$it / an" } ?: "Annuel")
+                    Text(yearly?.let { stringResource(R.string.sub_per_year, it) } ?: stringResource(R.string.sub_yearly))
                 }
             }
         }

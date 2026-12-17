@@ -1,5 +1,8 @@
 package com.parentguard.app.billing
 
+import androidx.annotation.StringRes
+import com.parentguard.app.R
+
 /**
  * Formules d'abonnement ParentGuard et fonctions qu'elles débloquent.
  *
@@ -23,6 +26,15 @@ enum class Tier {
             FREE -> "Gratuit"
             BASIC -> "Basic"
             PREMIUM -> "Premium"
+        }
+
+    /** Libellé localisé de la formule (à résoudre via stringResource). */
+    @get:StringRes
+    val labelRes: Int
+        get() = when (this) {
+            FREE -> R.string.tier_free
+            BASIC -> R.string.tier_basic
+            PREMIUM -> R.string.tier_premium
         }
 }
 

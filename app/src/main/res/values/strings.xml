@@ -104,4 +104,67 @@
     <string name="perm_overlay_desc">Montrer l\'écran de pause</string>
     <string name="perm_admin_title">Protection ParentGuard</string>
     <string name="perm_admin_desc">Empêcher la désinstallation (Device Admin)</string>
+
+    <!-- Formules (abonnement) -->
+    <string name="tier_free">Gratuit</string>
+    <string name="tier_basic">Basic</string>
+    <string name="tier_premium">Premium</string>
+
+    <!-- Onglets parent -->
+    <string name="tab_home">Accueil</string>
+    <string name="tab_map">Carte</string>
+    <string name="tab_block">Blocage</string>
+    <string name="tab_listen">Écoute</string>
+    <string name="tab_contacts">Contacts</string>
+
+    <!-- Tableau de bord parent -->
+    <string name="dash_hello">Bonjour 👋</string>
+    <string name="dash_subtitle">Tout est sous contrôle.</string>
+    <string name="dash_settings_cd">Protection et réglages</string>
+    <string name="dash_loc_shared">📍 Position partagée · %1$s</string>
+    <string name="dash_loc_waiting">En attente de position…</string>
+    <string name="dash_sos_alert">Alerte SOS de %1$s</string>
+    <string name="status_online">En ligne</string>
+    <string name="status_offline">Hors ligne</string>
+    <string name="stat_battery">Batterie</string>
+    <string name="common_yes">Oui</string>
+    <string name="section_quick_access">Accès rapide</string>
+    <string name="quick_locate">Localiser %1$s</string>
+    <string name="quick_locate_desc">Carte en temps réel · zones sûres</string>
+    <string name="quick_block">Blocage &amp; horaires</string>
+    <string name="quick_block_desc">Pause prévue à 21:00</string>
+    <string name="quick_block_rules">3 règles</string>
+    <string name="section_subscription">Abonnement</string>
+    <string name="sub_upgrade_premium">Passer à Premium</string>
+    <string name="sub_manage">Abonnement %1$s</string>
+    <string name="sub_upgrade_desc">Zones, blocage, écoute micro…</string>
+    <string name="sub_manage_desc">Gérer ta formule</string>
+    <string name="section_last_alerts">Dernières alertes</string>
+    <string name="alert_arrived_school">Arrivée à l\'école</string>
+    <string name="alert_arrived_school_time">08:12 · zone sûre</string>
+    <string name="alert_evening_pause">Pause du soir activée</string>
+    <string name="alert_evening_pause_time">Hier 21:00</string>
+    <string name="ago_just_now">à l\'instant</string>
+    <string name="ago_minutes">il y a %1$d min</string>
+    <string name="ago_hours">il y a %1$d h</string>
+    <string name="ago_days">il y a %1$d j</string>
+
+    <!-- Abonnement (paywall) -->
+    <string name="sub_title">Abonnement</string>
+    <string name="sub_current">Formule actuelle : %1$s</string>
+    <string name="sub_blurb">Débloque plus de protection pour ta famille.</string>
+    <string name="sub_current_pill">Actuel</string>
+    <string name="sub_per_month">%1$s / mois</string>
+    <string name="sub_per_year">%1$s / an</string>
+    <string name="sub_monthly">Mensuel</string>
+    <string name="sub_yearly">Annuel</string>
+    <string name="sub_payment_note">Paiement géré par Google Play. Résiliable à tout moment depuis le Play Store.</string>
+    <string name="feat_realtime_location">Position en temps réel</string>
+    <string name="feat_sos_button">Bouton SOS d\'urgence</string>
+    <string name="feat_all_free">Tout le gratuit</string>
+    <string name="feat_safe_zones">Zones de sécurité</string>
+    <string name="feat_schedules">Horaires d\'utilisation</string>
+    <string name="feat_all_basic">Tout le Basic</string>
+    <string name="feat_app_blocking">Blocage d\'applications</string>
+    <string name="feat_mic_listening">Écoute ambiante (20 min/mois)</string>
 </resources>

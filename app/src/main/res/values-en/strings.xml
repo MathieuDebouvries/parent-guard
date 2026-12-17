@@ -104,4 +104,67 @@
     <string name="perm_overlay_desc">Show the pause screen</string>
     <string name="perm_admin_title">ParentGuard protection</string>
     <string name="perm_admin_desc">Prevent uninstallation (Device Admin)</string>
+
+    <!-- Tiers (subscription) -->
+    <string name="tier_free">Free</string>
+    <string name="tier_basic">Basic</string>
+    <string name="tier_premium">Premium</string>
+
+    <!-- Parent tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_block">Blocking</string>
+    <string name="tab_listen">Listen</string>
+    <string name="tab_contacts">Contacts</string>
+
+    <!-- Parent dashboard -->
+    <string name="dash_hello">Hello 👋</string>
+    <string name="dash_subtitle">Everything is under control.</string>
+    <string name="dash_settings_cd">Protection and settings</string>
+    <string name="dash_loc_shared">📍 Location shared · %1$s</string>
+    <string name="dash_loc_waiting">Waiting for location…</string>
+    <string name="dash_sos_alert">SOS alert from %1$s</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="stat_battery">Battery</string>
+    <string name="common_yes">Yes</string>
+    <string name="section_quick_access">Quick access</string>
+    <string name="quick_locate">Locate %1$s</string>
+    <string name="quick_locate_desc">Real-time map · safe zones</string>
+    <string name="quick_block">Blocking &amp; schedules</string>
+    <string name="quick_block_desc">Pause scheduled at 21:00</string>
+    <string name="quick_block_rules">3 rules</string>
+    <string name="section_subscription">Subscription</string>
+    <string name="sub_upgrade_premium">Upgrade to Premium</string>
+    <string name="sub_manage">%1$s subscription</string>
+    <string name="sub_upgrade_desc">Zones, blocking, mic listening…</string>
+    <string name="sub_manage_desc">Manage your plan</string>
+    <string name="section_last_alerts">Latest alerts</string>
+    <string name="alert_arrived_school">Arrived at school</string>
+    <string name="alert_arrived_school_time">08:12 · safe zone</string>
+    <string name="alert_evening_pause">Evening pause enabled</string>
+    <string name="alert_evening_pause_time">Yesterday 21:00</string>
+    <string name="ago_just_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d d ago</string>
+
+    <!-- Subscription (paywall) -->
+    <string name="sub_title">Subscription</string>
+    <string name="sub_current">Current plan: %1$s</string>
+    <string name="sub_blurb">Unlock more protection for your family.</string>
+    <string name="sub_current_pill">Current</string>
+    <string name="sub_per_month">%1$s / month</string>
+    <string name="sub_per_year">%1$s / year</string>
+    <string name="sub_monthly">Monthly</string>
+    <string name="sub_yearly">Yearly</string>
+    <string name="sub_payment_note">Payment handled by Google Play. Cancel anytime from the Play Store.</string>
+    <string name="feat_realtime_location">Real-time location</string>
+    <string name="feat_sos_button">Emergency SOS button</string>
+    <string name="feat_all_free">Everything in Free</string>
+    <string name="feat_safe_zones">Safe zones</string>
+    <string name="feat_schedules">Usage schedules</string>
+    <string name="feat_all_basic">Everything in Basic</string>
+    <string name="feat_app_blocking">App blocking</string>
+    <string name="feat_mic_listening">Ambient listening (20 min/month)</string>
 </resources>
