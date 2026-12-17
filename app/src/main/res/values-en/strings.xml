@@ -1,0 +1,27 @@
+<resources>
+    <!-- app_name (marque) non traduit : hérite de res/values/strings.xml -->
+
+    <string name="device_admin_label">ParentGuard — Protection</string>
+    <string name="device_admin_description">Prevents ParentGuard from being uninstalled and enforces scheduled pauses. Managed by the parent.</string>
+
+    <!-- Onboarding -->
+    <string name="role_tagline">Caring parental controls</string>
+    <string name="role_title">Who is using this phone?</string>
+    <string name="role_parent">I\'m the parent</string>
+    <string name="role_parent_subtitle">Manage location, pauses and alerts</string>
+    <string name="role_child">This is my child\'s phone</string>
+    <string name="role_child_subtitle">Simple screen with an SOS button</string>
+
+    <!-- Notifications -->
+    <string name="channel_location_name">Location</string>
+    <string name="channel_location_desc">Continuous location sharing</string>
+    <string name="channel_sos_name">SOS alerts</string>
+    <string name="channel_sos_desc">Emergency alerts sent by the child</string>
+    <string name="channel_mic_name">Ambient listening</string>
+    <string name="channel_mic_desc">Shows when the microphone is activated remotely by the parent</string>
+
+    <string name="notif_location">ParentGuard is sharing the location</string>
+    <string name="notif_sos">🚨 SOS alert from %1$s</string>
+    <string name="notif_mic_title">🎙️ Microphone activated by the parent</string>
+    <string name="notif_mic_text">ParentGuard is recording a short audio clip.</string>
+</resources>

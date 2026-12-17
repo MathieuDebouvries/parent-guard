@@ -5,9 +5,12 @@
     <string name="device_admin_description">Empêche la désinstallation de ParentGuard et applique les pauses programmées. Géré par le parent.</string>
 
     <!-- Onboarding -->
+    <string name="role_tagline">Contrôle parental bienveillant</string>
     <string name="role_title">Qui utilise ce téléphone ?</string>
     <string name="role_parent">Je suis le parent</string>
+    <string name="role_parent_subtitle">Gérer la localisation, les pauses et les alertes</string>
     <string name="role_child">C\'est le téléphone de l\'enfant</string>
+    <string name="role_child_subtitle">Écran simple avec bouton SOS</string>
 
     <!-- Notifications -->
     <string name="channel_location_name">Localisation</string>

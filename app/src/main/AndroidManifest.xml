@@ -44,6 +44,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ParentGuard"
+        android:localeConfig="@xml/locales_config"
         tools:targetApi="34">
 
         <!-- Clé API Google Maps (injectée depuis local.properties au moment du build) -->
