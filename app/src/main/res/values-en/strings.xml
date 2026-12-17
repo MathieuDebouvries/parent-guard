@@ -167,4 +167,99 @@
     <string name="feat_all_basic">Everything in Basic</string>
     <string name="feat_app_blocking">App blocking</string>
     <string name="feat_mic_listening">Ambient listening (20 min/month)</string>
+
+    <!-- Common actions / labels (cont.) -->
+    <string name="action_add">Add</string>
+    <string name="action_create">Create</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="cd_delete_item">Delete</string>
+    <string name="cd_listen">Listen</string>
+    <string name="status_on">Active</string>
+    <string name="default_child_name">Child</string>
+    <string name="default_zone_name">Zone</string>
+    <string name="default_pause_name">Pause</string>
+
+    <!-- Day initials -->
+    <string name="day_mon">M</string>
+    <string name="day_tue">T</string>
+    <string name="day_wed">W</string>
+    <string name="day_thu">T</string>
+    <string name="day_fri">F</string>
+    <string name="day_sat">S</string>
+    <string name="day_sun">S</string>
+
+    <!-- Tier gate -->
+    <string name="gate_title">Reserved for the %1$s plan</string>
+    <string name="gate_desc">%1$s is included in %2$s.</string>
+    <string name="gate_upgrade">Upgrade to %1$s</string>
+    <string name="gate_feature_zones">Safe zones</string>
+    <string name="gate_feature_blocking">Blocking and schedules</string>
+    <string name="gate_feature_listening">Ambient listening</string>
+
+    <!-- Map & zones -->
+    <string name="map_title">Location &amp; zones</string>
+    <string name="map_subtitle">Live location · entry/exit alerts</string>
+    <string name="map_waiting_position">Waiting for the child\'s location…</string>
+    <string name="map_tip">Tip: long-press the map to create a zone at that spot.</string>
+    <string name="map_safe_zones">Safe zones</string>
+    <string name="zones_hint_no_child">Pair a child first to define zones.</string>
+    <string name="zones_hint_empty">No zones. Long-press the map (or “Add”) to create one.</string>
+    <string name="zone_radius">Radius %1$d m</string>
+    <string name="section_zone_events">Latest entries / exits</string>
+    <string name="zone_event_enter">Entry · %1$s</string>
+    <string name="zone_event_exit">Exit · %1$s</string>
+    <string name="zone_dialog_title">New safe zone</string>
+    <string name="zone_name_label">Name (e.g. School, Home)</string>
+    <string name="zone_radius_slider">Radius: %1$d m</string>
+    <string name="zone_centered_hint">Centered on the point chosen on the map.</string>
+    <string name="safezone_alert_desc">Alert on arrival and departure</string>
+
+    <!-- Blocking & schedules -->
+    <string name="block_title">Blocking &amp; schedules</string>
+    <string name="block_subtitle">Scheduled pauses, no manual action</string>
+    <string name="block_now">Block now</string>
+    <string name="block_now_desc">Locks the child\'s phone</string>
+    <string name="block_scheduled_pauses">Scheduled pauses</string>
+    <string name="block_hint_no_child">Pair a child first to define pauses.</string>
+    <string name="block_hint_empty">No scheduled pause. Tap “Add” to create one.</string>
+    <string name="block_always_allowed">Always allowed</string>
+    <string name="block_calls_sos">Calls &amp; SOS</string>
+    <string name="block_calls_sos_desc">Never blocked, even during a pause</string>
+    <string name="block_rule_new">New pause</string>
+    <string name="block_rule_edit">Edit pause</string>
+    <string name="block_rule_name_label">Name (e.g. Bedtime, School)</string>
+    <string name="block_rule_start">Start %1$s</string>
+    <string name="block_rule_end">End %1$s</string>
+    <string name="block_rule_days">Days</string>
+
+    <!-- Contacts -->
+    <string name="contacts_title">Contacts</string>
+    <string name="contacts_subtitle">Child\'s contacts · %1$d</string>
+    <string name="contacts_hint_no_child">Pair a child first.</string>
+    <string name="contacts_hint_empty">No contacts received. Check that the child\'s app has the Contacts permission and an internet connection.</string>
+
+    <!-- Ambient listening -->
+    <string name="listen_title">Ambient listening</string>
+    <string name="listen_subtitle">Listen to a short clip of the child\'s surroundings</string>
+    <string name="listen_new">New listen</string>
+    <string name="listen_notice">The child will see a “Microphone on” notification during the recording.</string>
+    <string name="listen_quota">Quota: %1$d min left this month (out of %2$d).</string>
+    <string name="listen_duration">Duration</string>
+    <string name="listen_requesting">Requesting…</string>
+    <string name="listen_quota_reached">Monthly quota reached</string>
+    <string name="listen_now">Listen now</string>
+    <string name="listen_clips">Clips</string>
+    <string name="listen_hint_no_child">Pair a child first to use listening.</string>
+    <string name="listen_hint_empty">No clips. Tap “Listen now” to request one.</string>
+    <string name="clip_extract">%1$ds clip</string>
+    <string name="clip_recording">Recording…</string>
+    <string name="mic_err_not_premium">Failed · Premium only</string>
+    <string name="mic_err_quota">Failed · monthly quota reached</string>
+    <string name="mic_err_no_token">Failed · child unreachable</string>
+    <string name="mic_err_mic_unavailable">Failed · microphone not allowed on the child\'s phone</string>
+    <string name="mic_err_record">Failed · recording impossible</string>
+    <string name="mic_err_upload">Failed · clip upload impossible</string>
+    <string name="mic_err_push">Failed · notification not received</string>
+    <string name="mic_err_generic">Failed</string>
 </resources>

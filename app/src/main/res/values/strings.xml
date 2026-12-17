@@ -167,4 +167,99 @@
     <string name="feat_all_basic">Tout le Basic</string>
     <string name="feat_app_blocking">Blocage d\'applications</string>
     <string name="feat_mic_listening">Écoute ambiante (20 min/mois)</string>
+
+    <!-- Actions / libellés communs (suite) -->
+    <string name="action_add">Ajouter</string>
+    <string name="action_create">Créer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="cd_delete_item">Supprimer</string>
+    <string name="cd_listen">Écouter</string>
+    <string name="status_on">Actif</string>
+    <string name="default_child_name">Enfant</string>
+    <string name="default_zone_name">Zone</string>
+    <string name="default_pause_name">Pause</string>
+
+    <!-- Jours (initiales) -->
+    <string name="day_mon">L</string>
+    <string name="day_tue">M</string>
+    <string name="day_wed">M</string>
+    <string name="day_thu">J</string>
+    <string name="day_fri">V</string>
+    <string name="day_sat">S</string>
+    <string name="day_sun">D</string>
+
+    <!-- Verrou de formule (TierGate) -->
+    <string name="gate_title">Réservé à la formule %1$s</string>
+    <string name="gate_desc">%1$s est inclus dans %2$s.</string>
+    <string name="gate_upgrade">Passer à %1$s</string>
+    <string name="gate_feature_zones">Les zones de sécurité</string>
+    <string name="gate_feature_blocking">Le blocage et les horaires</string>
+    <string name="gate_feature_listening">L\'écoute ambiante</string>
+
+    <!-- Carte & zones -->
+    <string name="map_title">Localisation &amp; zones</string>
+    <string name="map_subtitle">Position en direct · alertes d\'entrée/sortie</string>
+    <string name="map_waiting_position">En attente de la position de l\'enfant…</string>
+    <string name="map_tip">Astuce : appui long sur la carte pour créer une zone à cet endroit.</string>
+    <string name="map_safe_zones">Zones sûres</string>
+    <string name="zones_hint_no_child">Appaire d\'abord un enfant pour définir des zones.</string>
+    <string name="zones_hint_empty">Aucune zone. Appui long sur la carte (ou « Ajouter ») pour en créer une.</string>
+    <string name="zone_radius">Rayon %1$d m</string>
+    <string name="section_zone_events">Dernières entrées / sorties</string>
+    <string name="zone_event_enter">Entrée · %1$s</string>
+    <string name="zone_event_exit">Sortie · %1$s</string>
+    <string name="zone_dialog_title">Nouvelle zone sûre</string>
+    <string name="zone_name_label">Nom (ex. École, Maison)</string>
+    <string name="zone_radius_slider">Rayon : %1$d m</string>
+    <string name="zone_centered_hint">Centrée sur le point choisi sur la carte.</string>
+    <string name="safezone_alert_desc">Alerte à l\'arrivée et au départ</string>
+
+    <!-- Blocage & horaires -->
+    <string name="block_title">Blocage &amp; horaires</string>
+    <string name="block_subtitle">Pauses programmées, sans action manuelle</string>
+    <string name="block_now">Bloquer maintenant</string>
+    <string name="block_now_desc">Verrouille le téléphone de l\'enfant</string>
+    <string name="block_scheduled_pauses">Pauses programmées</string>
+    <string name="block_hint_no_child">Appaire d\'abord un enfant pour définir des pauses.</string>
+    <string name="block_hint_empty">Aucune pause programmée. Touche « Ajouter » pour en créer une.</string>
+    <string name="block_always_allowed">Toujours autorisé</string>
+    <string name="block_calls_sos">Appels &amp; SOS</string>
+    <string name="block_calls_sos_desc">Jamais bloqués, même en pause</string>
+    <string name="block_rule_new">Nouvelle pause</string>
+    <string name="block_rule_edit">Modifier la pause</string>
+    <string name="block_rule_name_label">Nom (ex. Dodo, École)</string>
+    <string name="block_rule_start">Début %1$s</string>
+    <string name="block_rule_end">Fin %1$s</string>
+    <string name="block_rule_days">Jours</string>
+
+    <!-- Répertoire -->
+    <string name="contacts_title">Répertoire</string>
+    <string name="contacts_subtitle">Contacts de l\'enfant · %1$d</string>
+    <string name="contacts_hint_no_child">Appaire d\'abord un enfant.</string>
+    <string name="contacts_hint_empty">Aucun contact reçu. Vérifie que l\'app de l\'enfant a la permission Contacts et une connexion internet.</string>
+
+    <!-- Écoute ambiante -->
+    <string name="listen_title">Écoute ambiante</string>
+    <string name="listen_subtitle">Écoute un court extrait de l\'environnement de l\'enfant</string>
+    <string name="listen_new">Nouvelle écoute</string>
+    <string name="listen_notice">L\'enfant verra une notification « Micro activé » pendant l\'enregistrement.</string>
+    <string name="listen_quota">Quota : %1$d min restantes ce mois-ci (sur %2$d).</string>
+    <string name="listen_duration">Durée</string>
+    <string name="listen_requesting">Demande en cours…</string>
+    <string name="listen_quota_reached">Quota mensuel atteint</string>
+    <string name="listen_now">Écouter maintenant</string>
+    <string name="listen_clips">Extraits</string>
+    <string name="listen_hint_no_child">Appaire d\'abord un enfant pour utiliser l\'écoute.</string>
+    <string name="listen_hint_empty">Aucun extrait. Touche « Écouter maintenant » pour en demander un.</string>
+    <string name="clip_extract">Extrait de %1$ds</string>
+    <string name="clip_recording">Enregistrement en cours…</string>
+    <string name="mic_err_not_premium">Échec · réservé au Premium</string>
+    <string name="mic_err_quota">Échec · quota mensuel atteint</string>
+    <string name="mic_err_no_token">Échec · enfant injoignable</string>
+    <string name="mic_err_mic_unavailable">Échec · micro non autorisé sur le téléphone enfant</string>
+    <string name="mic_err_record">Échec · enregistrement impossible</string>
+    <string name="mic_err_upload">Échec · envoi du clip impossible</string>
+    <string name="mic_err_push">Échec · notification non reçue</string>
+    <string name="mic_err_generic">Échec</string>
 </resources>
