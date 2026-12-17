@@ -24,4 +24,39 @@
     <string name="notif_sos">🚨 Alerte SOS de %1$s</string>
     <string name="notif_mic_title">🎙️ Micro activé par le parent</string>
     <string name="notif_mic_text">ParentGuard enregistre un court extrait sonore.</string>
+
+    <!-- Code PIN -->
+    <string name="pin_title_unlock">Code parent</string>
+    <string name="pin_title_confirm">Confirme le code</string>
+    <string name="pin_title_create">Crée un code parent</string>
+    <string name="pin_subtitle_unlock">Saisis ton code à 4 chiffres</string>
+    <string name="pin_subtitle_confirm">Saisis-le une seconde fois</string>
+    <string name="pin_subtitle_create">4 chiffres pour protéger les réglages</string>
+    <string name="pin_error_mismatch">Les codes ne correspondent pas</string>
+    <string name="pin_error_incorrect">Code incorrect</string>
+    <string name="cd_delete">Effacer</string>
+
+    <!-- Écran enfant -->
+    <string name="child_greeting">Salut !</string>
+    <string name="child_connected">Connecté à tes parents</string>
+    <string name="child_sos_press">APPUIE</string>
+    <string name="child_sos_hint">Appuie en cas de besoin. Tes parents reçoivent ta position et une alarme se déclenche.</string>
+    <string name="child_sos_sent">🚨 Alerte envoyée avec ta position. Reste où tu es.</string>
+    <string name="child_stop_alarm">Arrêter l\'alarme</string>
+    <string name="child_stat_shared">Partagée</string>
+    <string name="child_stat_location">Position</string>
+    <string name="child_stat_before_pause">Avant pause</string>
+    <string name="child_stat_call">Appeler</string>
+    <string name="child_stat_family">Famille</string>
+
+    <!-- Appairage -->
+    <string name="pairing_parent_title">Relie le téléphone de l\'enfant</string>
+    <string name="pairing_parent_subtitle">Saisis ce code dans l\'app ParentGuard du téléphone de l\'enfant.</string>
+    <string name="pairing_firebase_error">Erreur de connexion à Firebase</string>
+    <string name="action_continue">Continuer</string>
+    <string name="pairing_child_title">Relie-toi à tes parents</string>
+    <string name="pairing_child_subtitle">Saisis le code affiché sur le téléphone de ton parent.</string>
+    <string name="pairing_code_label">Code à 6 caractères</string>
+    <string name="pairing_code_not_found">Code introuvable. Vérifie avec ton parent.</string>
+    <string name="pairing_join_button">Associer</string>
 </resources>

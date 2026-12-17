@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parentguard.app.R
 import com.parentguard.app.data.AppPrefs
 import com.parentguard.app.ui.theme.Cyan
 import com.parentguard.app.ui.theme.Primary
@@ -45,15 +47,19 @@ fun PinScreen(
 
     val confirming = mode == PinMode.CREATE && firstPin != null
     val title = when {
-        mode == PinMode.UNLOCK -> "Code parent"
-        confirming -> "Confirme le code"
-        else -> "Crée un code parent"
+        mode == PinMode.UNLOCK -> stringResource(R.string.pin_title_unlock)
+        confirming -> stringResource(R.string.pin_title_confirm)
+        else -> stringResource(R.string.pin_title_create)
     }
     val subtitle = when {
-        mode == PinMode.UNLOCK -> "Saisis ton code à 4 chiffres"
-        confirming -> "Saisis-le une seconde fois"
-        else -> "4 chiffres pour protéger les réglages"
+        mode == PinMode.UNLOCK -> stringResource(R.string.pin_subtitle_unlock)
+        confirming -> stringResource(R.string.pin_subtitle_confirm)
+        else -> stringResource(R.string.pin_subtitle_create)
     }
+
+    // Hissées hors des fonctions non-composables ci-dessous.
+    val errMismatch = stringResource(R.string.pin_error_mismatch)
+    val errIncorrect = stringResource(R.string.pin_error_incorrect)
 
     fun submit(pin: String) {
         when (mode) {
@@ -66,7 +72,7 @@ fun PinScreen(
                     prefs.setPin(pin)
                     onSuccess()
                 } else {
-                    error = "Les codes ne correspondent pas"
+                    error = errMismatch
                     firstPin = null
                     entry = ""
                 }
@@ -75,7 +81,7 @@ fun PinScreen(
                 if (prefs.verifyPin(pin)) {
                     onSuccess()
                 } else {
-                    error = "Code incorrect"
+                    error = errIncorrect
                     entry = ""
                 }
             }
@@ -171,7 +177,7 @@ private fun Keypad(onDigit: (String) -> Unit, onBackspace: () -> Unit) {
                     when (key) {
                         "" -> Spacer(Modifier.size(70.dp))
                         "⌫" -> KeyButton(onClick = onBackspace) {
-                            Icon(Icons.AutoMirrored.Rounded.Backspace, "Effacer",
+                            Icon(Icons.AutoMirrored.Rounded.Backspace, stringResource(R.string.cd_delete),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         else -> KeyButton(onClick = { onDigit(key) }) {

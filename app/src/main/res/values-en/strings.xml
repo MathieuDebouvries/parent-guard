@@ -24,4 +24,39 @@
     <string name="notif_sos">🚨 SOS alert from %1$s</string>
     <string name="notif_mic_title">🎙️ Microphone activated by the parent</string>
     <string name="notif_mic_text">ParentGuard is recording a short audio clip.</string>
+
+    <!-- PIN code -->
+    <string name="pin_title_unlock">Parent code</string>
+    <string name="pin_title_confirm">Confirm the code</string>
+    <string name="pin_title_create">Create a parent code</string>
+    <string name="pin_subtitle_unlock">Enter your 4-digit code</string>
+    <string name="pin_subtitle_confirm">Enter it a second time</string>
+    <string name="pin_subtitle_create">4 digits to protect the settings</string>
+    <string name="pin_error_mismatch">The codes don\'t match</string>
+    <string name="pin_error_incorrect">Incorrect code</string>
+    <string name="cd_delete">Delete</string>
+
+    <!-- Child screen -->
+    <string name="child_greeting">Hi!</string>
+    <string name="child_connected">Connected to your parents</string>
+    <string name="child_sos_press">PRESS</string>
+    <string name="child_sos_hint">Press if you need help. Your parents get your location and an alarm goes off.</string>
+    <string name="child_sos_sent">🚨 Alert sent with your location. Stay where you are.</string>
+    <string name="child_stop_alarm">Stop the alarm</string>
+    <string name="child_stat_shared">Shared</string>
+    <string name="child_stat_location">Location</string>
+    <string name="child_stat_before_pause">Until pause</string>
+    <string name="child_stat_call">Call</string>
+    <string name="child_stat_family">Family</string>
+
+    <!-- Pairing -->
+    <string name="pairing_parent_title">Link your child\'s phone</string>
+    <string name="pairing_parent_subtitle">Enter this code in the ParentGuard app on your child\'s phone.</string>
+    <string name="pairing_firebase_error">Firebase connection error</string>
+    <string name="action_continue">Continue</string>
+    <string name="pairing_child_title">Link to your parents</string>
+    <string name="pairing_child_subtitle">Enter the code shown on your parent\'s phone.</string>
+    <string name="pairing_code_label">6-character code</string>
+    <string name="pairing_code_not_found">Code not found. Check with your parent.</string>
+    <string name="pairing_join_button">Link</string>
 </resources>
