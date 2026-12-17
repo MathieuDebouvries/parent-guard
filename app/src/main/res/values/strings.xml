@@ -59,4 +59,49 @@
     <string name="pairing_code_label">Code à 6 caractères</string>
     <string name="pairing_code_not_found">Code introuvable. Vérifie avec ton parent.</string>
     <string name="pairing_join_button">Associer</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_finish">Terminer</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_granted">Autorisé</string>
+    <string name="cd_locked">Verrouillé</string>
+    <string name="status_active">Active</string>
+    <string name="status_inactive">Inactive</string>
+
+    <!-- Protection (réglages parent) -->
+    <string name="protection_title">Protection</string>
+    <string name="protection_disable_title">Lever la protection ?</string>
+    <string name="protection_disable_text">Le téléphone pourra être désinstallé de ParentGuard. Tu pourras la réactiver à tout moment.</string>
+    <string name="protection_disable_confirm">Désactiver</string>
+    <string name="protection_anti_uninstall">Anti-désinstallation</string>
+    <string name="protection_anti_uninstall_desc">Empêche de retirer ParentGuard du téléphone</string>
+    <string name="protection_disable_button">Désactiver la protection</string>
+    <string name="protection_enable_button">Activer la protection</string>
+    <string name="protection_change_pin">Changer le code parent</string>
+    <string name="protection_change_pin_desc">Définir un nouveau code à 4 chiffres</string>
+    <string name="protection_warning">La désactivation finale se fait dans les réglages Android ; cet écran protège l\'accès derrière ton code.</string>
+
+    <!-- Parcours des permissions (enfant) -->
+    <string name="setup_title">Préparons le téléphone</string>
+    <string name="setup_subtitle">Autorise ces accès pour que ParentGuard fonctionne. Tu peux en autoriser certains plus tard.</string>
+    <string name="setup_progress">%1$d / %2$d autorisés</string>
+    <string name="setup_allow_all_to_finish">Autorise tout pour terminer</string>
+    <string name="setup_continue_anyway">Continuer quand même</string>
+    <string name="perm_loc_bg_blocked">Autorise d\'abord la localisation</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_desc">Alertes et rappels de pause</string>
+    <string name="perm_loc_fg_title">Localisation</string>
+    <string name="perm_loc_fg_desc">Partager la position avec les parents</string>
+    <string name="perm_loc_bg_title">Localisation en continu</string>
+    <string name="perm_loc_bg_desc">« Toujours autoriser » pour le suivi en arrière-plan</string>
+    <string name="perm_contacts_title">Contacts</string>
+    <string name="perm_contacts_desc">Repérer les numéros inconnus</string>
+    <string name="perm_alarms_title">Alarmes exactes</string>
+    <string name="perm_alarms_desc">Déclencher les pauses à l\'heure pile</string>
+    <string name="perm_overlay_title">Affichage par-dessus les apps</string>
+    <string name="perm_overlay_desc">Montrer l\'écran de pause</string>
+    <string name="perm_admin_title">Protection ParentGuard</string>
+    <string name="perm_admin_desc">Empêcher la désinstallation (Device Admin)</string>
 </resources>
